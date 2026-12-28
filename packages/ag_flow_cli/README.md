@@ -169,11 +169,29 @@ the same architecture without being told:
 | `CLAUDE.md` | A pointer to `AGENTS.md`, not a second copy that can drift. |
 | `.github/workflows/ag.yaml` | Runs `ag analyze` + analysis + tests on every push. |
 | `.githooks/pre-commit` | The same check locally. Opt in with `git config core.hooksPath .githooks`. |
-| `.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json` | Register the `ag` MCP server (`dart run ag_flow_cli:ag mcp`) for Claude Code, Cursor and VS Code — through `fvm` when the project has an `.fvmrc`. An existing config only gains the `ag` entry. Clients read it from the folder they are opened in, so in a monorepo open the app's own folder. |
+| `.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json` | Register the `ag` MCP server (`dart run ag_flow_cli:ag mcp`) for Claude Code, Cursor and VS Code — through `fvm` when the project has an `.fvmrc`. An existing config only gains the `ag` entry. |
 
 Instructions are advisory; the workflow and hook are the gate. The first four are
 skipped if they already exist, so re-running `ag init` never overwrites an
 edited standard.
+
+You run `ag init` once. After that, any of these files you delete stays
+deleted: a later run lists what it left out, and `ag init --all` adds it.
+
+**In a monorepo**, a coding agent opened at the repo's root doesn't see the
+app's config. Register the server in the root's own `.mcp.json`, starting it
+in the app's folder (drop `fvm` if you don't use it):
+
+```json
+{
+  "mcpServers": {
+    "ag": {
+      "command": "sh",
+      "args": ["-c", "cd apps/my_app && exec fvm dart run ag_flow_cli:ag mcp"]
+    }
+  }
+}
+```
 
 This matters most with AI agents: an agent that knows the standard runs
 `ag g m product --from-json=api.json` — one command — instead of writing

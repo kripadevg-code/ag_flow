@@ -188,6 +188,18 @@ void main() {
     expect(elsewhere.listSync(), isEmpty);
   });
 
+  test('in a monorepo opened at its root, a server started in an app stays there', () async {
+    final app = Directory(p.join(appDir.path, 'apps', 'shop'))..createSync(recursive: true);
+    File(p.join(app.path, 'pubspec.yaml')).writeAsStringSync('name: shop\n');
+    final client = _RootsClient()
+      ..addRoot(Root(uri: Uri.directory(appDir.path).toString(), name: 'monorepo'));
+    connection = await connect(client, app);
+
+    await call('ag_init');
+    expect(File(p.join(app.path, 'AGENTS.md')).existsSync(), isTrue);
+    expect(File(p.join(appDir.path, 'AGENTS.md')).existsSync(), isFalse);
+  });
+
   test('ag mcp serves the tools over stdio', () async {
     final process = await Process.start(
       Platform.resolvedExecutable,

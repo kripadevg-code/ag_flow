@@ -335,9 +335,25 @@ fi
 ''';
 
 class InitGenerator {
-  const InitGenerator({required this.project});
+  const InitGenerator({required this.project, this.all = false});
 
   final Project project;
+
+  /// Whether to also create the files listed in [leftOut].
+  final bool all;
+
+  /// A project is set up once. After that, a missing workflow, hook or
+  /// editor config is one the team deleted, so [plan] doesn't bring it back.
+  bool get _isInitialized =>
+      File(p.join(project.libDir.path, 'core', 'routes', 'app_routes.dart')).existsSync();
+
+  /// The files [plan] would only create with [all]: those missing from a
+  /// project that is already set up. Relative to the project root.
+  List<String> get leftOut => [
+    if (_isInitialized && !all)
+      for (final op in _planTools())
+        if (op.kind == FileOpKind.create) p.relative(op.path, from: project.root.path),
+  ];
 
   static final _formatter = DartFormatter(
     languageVersion: DartFormatter.latestLanguageVersion,
@@ -365,6 +381,15 @@ class InitGenerator {
         p.join('core', 'bindings', 'initial_binding.dart'),
         _initialBindingSkeleton,
       ),
+      for (final op in _planTools())
+        if (all || !_isInitialized || op.kind != FileOpKind.create) op,
+    ];
+  }
+
+  /// The files around the code: the standard, CI, the git hook and the MCP
+  /// configs.
+  List<FileOp> _planTools() {
+    return [
       _planAtRoot('AGENTS.md', agentsStandard),
       _planAtRoot('CLAUDE.md', _claudeSkeleton),
       _planAtRoot(

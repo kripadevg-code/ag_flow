@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:ag_flow_cli/src/generators/init_generator.dart';
 import 'package:ag_flow_cli/src/io/executor.dart';
+import 'package:ag_flow_cli/src/io/file_op.dart';
 import 'package:ag_flow_cli/src/io/project.dart';
 import 'package:args/command_runner.dart';
 import 'package:mason_logger/mason_logger.dart';
@@ -10,7 +11,15 @@ import 'package:path/path.dart' as p;
 /// `ag init` — bootstraps the current project's `core/` skeleton so
 /// `ag g m` has somewhere to wire generated modules into.
 class InitCommand extends Command<int> {
-  InitCommand({required this.logger});
+  InitCommand({required this.logger}) {
+    argParser.addFlag(
+      'all',
+      negatable: false,
+      help:
+          'In a project that is already set up, also create the missing tool files '
+          '(CI, git hook, AGENTS.md, MCP configs).',
+    );
+  }
 
   final Logger logger;
 
@@ -31,13 +40,20 @@ class InitCommand extends Command<int> {
     }
 
     final dryRun = globalResults?['dry-run'] as bool? ?? false;
-    final ops = InitGenerator(project: Project(projectRoot)).plan();
+    final generator = InitGenerator(
+      project: Project(projectRoot),
+      all: argResults?.flag('all') ?? false,
+    );
+    final leftOut = generator.leftOut;
+    final ops = generator.plan();
     final written = await Executor(dryRun: dryRun, logger: logger).execute(ops);
 
     if (dryRun) {
       logger.info('\nDry run — no files were written.');
     } else if (written == 0) {
       logger.info('\nNothing to do — this project is already initialized.');
+    } else if (ops.every((op) => op.kind != FileOpKind.create)) {
+      logger.success('\nUpdated $written file(s).');
     } else {
       logger
         ..success('\nInitialized $written file(s).')
@@ -79,6 +95,9 @@ class InitCommand extends Command<int> {
           'can call the generator directly (your editor may ask you to '
           'approve it first).',
         );
+    }
+    if (leftOut.isNotEmpty) {
+      logger.info('\nLeft out: ${leftOut.join(', ')}.\nTo add them, run "ag init --all".');
     }
     return ExitCode.success.code;
   }

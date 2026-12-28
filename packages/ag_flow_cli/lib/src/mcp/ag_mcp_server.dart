@@ -354,6 +354,9 @@ base class AgMcpServer extends MCPServer with LoggingSupport, RootsTrackingSuppo
   /// The project a call targets: its `project_root`, else the client's
   /// workspace when it shares exactly one `file:` root (MCP roots), else
   /// the directory the server was started in.
+  ///
+  /// A server started in a project *inside* that workspace stays there: in a
+  /// monorepo opened at its root, the root is not the app.
   Future<Directory> _projectDir(CallToolRequest request) async {
     final root = request.arguments?['project_root'] as String?;
     if (root != null) {
@@ -364,10 +367,19 @@ base class AgMcpServer extends MCPServer with LoggingSupport, RootsTrackingSuppo
         for (final r in await roots)
           if (Uri.parse(r.uri) case final uri when uri.isScheme('file')) uri,
       ];
-      if (fileRoots.length == 1) return Directory(fileRoots.single.toFilePath());
+      if (fileRoots.length == 1) {
+        final workspace = Directory(fileRoots.single.toFilePath());
+        final startedInApp =
+            _projectAt(_workingDirectory) != null &&
+            p.isWithin(_realPath(workspace), _realPath(_workingDirectory));
+        return startedInApp ? _workingDirectory : workspace;
+      }
     }
     return _workingDirectory;
   }
+
+  static String _realPath(Directory dir) =>
+      dir.existsSync() ? dir.resolveSymbolicLinksSync() : p.normalize(dir.absolute.path);
 
   static Project? _projectAt(Directory dir) =>
       File(p.join(dir.path, 'pubspec.yaml')).existsSync() ? Project(dir) : null;

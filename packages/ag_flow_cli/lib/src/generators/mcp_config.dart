@@ -62,10 +62,11 @@ final mcpClientConfigs = [
 
 /// Plans the `ag` entry in one client's config under [root].
 ///
-/// A missing file is created. An existing one only ever gains the `ag`
-/// entry — every other server and key is kept — and is skipped when it
-/// already has one, or when it is not plain JSON (VS Code allows
-/// comments, which re-encoding would drop).
+/// A missing file is created. In an existing one only the `ag` entry ever
+/// changes — every other server and key is kept. An entry an earlier
+/// `ag init` wrote is brought up to date; one the developer changed is left
+/// alone, as is a file that is not plain JSON (VS Code allows comments,
+/// which re-encoding would drop).
 FileOp planMcpConfig(Directory root, McpClientConfig config) {
   final entry = {...config.entry, if (usesFvm(root)) ..._fvmLaunch};
   final path = p.join(root.path, config.relativePath);
@@ -88,8 +89,11 @@ FileOp planMcpConfig(Directory root, McpClientConfig config) {
   if (decoded is! Map<String, Object?>) return FileOp.skipExisting(path: path);
 
   final servers = decoded[config.serversKey] ?? <String, Object?>{};
-  if (servers is! Map<String, Object?> || servers.containsKey(mcpServerName)) {
-    return FileOp.skipExisting(path: path);
+  if (servers is! Map<String, Object?>) return FileOp.skipExisting(path: path);
+  if (servers[mcpServerName] case final current?) {
+    bool isCurrent(Object other) => _encode(current) == _encode(other);
+    final writtenByInit = isCurrent(config.entry) || isCurrent({...config.entry, ..._fvmLaunch});
+    if (!writtenByInit || isCurrent(entry)) return FileOp.skipExisting(path: path);
   }
   return FileOp.update(
     path: path,

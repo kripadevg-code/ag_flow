@@ -18,8 +18,15 @@
   `managed_device.dart`. A name that can't be a Dart class is rejected.
 - **`ag init` launches through FVM** when the project, or a folder above
   it, has an `.fvmrc`: the MCP configs use `fvm dart run`, and the git hook
-  does the same. An existing `ag` entry is left alone. The CI workflow
-  installs the Flutter version the project's `.fvmrc` names.
+  does the same. The CI workflow installs the Flutter version the
+  project's `.fvmrc` names.
+- **`ag init` is safe to run again.** Files you deleted (CI, git hook,
+  `AGENTS.md`, editor configs) stay deleted; `ag init --all` adds them. An
+  `ag` entry that an earlier `ag init` wrote is updated, one you changed is
+  left alone.
+- **Fix: in a monorepo opened at its root, the MCP server worked on the root
+  instead of the app** it was started in. The README shows how to register
+  it there.
 - `ag init`'s `AGENTS.md` has an **Auth** section: tokens live in the
   app's `AgAuth` (ag_flow 0.5.0), never in a Service; routes that need a
   session use `AgAuthGuard`.

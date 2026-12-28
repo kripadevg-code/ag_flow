@@ -297,6 +297,33 @@ void main() {
       });
     });
 
+    test('a later run keeps deleted files deleted, and updates its own old entry', () async {
+      await init();
+      for (final deleted in ['.github', '.githooks', '.cursor', '.vscode']) {
+        Directory(p.join(appDir.path, deleted)).deleteSync(recursive: true);
+      }
+      File(p.join(appDir.path, '.fvmrc')).writeAsStringSync('{"flutter": "3.50.4"}');
+
+      final generator = InitGenerator(project: Project(appDir));
+      expect(generator.leftOut, hasLength(4));
+      await init();
+      expect(Directory(p.join(appDir.path, '.github')).existsSync(), isFalse);
+      expect(Directory(p.join(appDir.path, '.cursor')).existsSync(), isFalse);
+      expect(read('.mcp.json'), {
+        'mcpServers': {
+          'ag': {
+            'command': 'fvm',
+            'args': ['dart', 'run', 'ag_flow_cli:ag', 'mcp'],
+          },
+        },
+      });
+      expect(generator.plan().where((op) => op.kind != FileOpKind.skipExisting), isEmpty);
+
+      final all = InitGenerator(project: Project(appDir), all: true);
+      expect(all.leftOut, isEmpty);
+      expect(all.plan().where((op) => op.kind == FileOpKind.create), hasLength(4));
+    });
+
     test('leaves a config alone when it already has ag or is not plain JSON', () {
       File(
         p.join(appDir.path, '.mcp.json'),
