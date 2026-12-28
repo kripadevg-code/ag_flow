@@ -302,11 +302,6 @@ page, and automatic retries, against a live API.
 Endless scrolling, a backend that wraps its lists, and three levels of
 pages that each open from a deep link, against a live API.
 
----|---|
-| [`showcase/blog`](showcase/blog) | Paginated collection, detail with edit/delete, nested comments module — the same action names on every layer, `lookupId`, `AgLoadMore` + `AgListView`, path-parameter deep links |
-| [`showcase/store`](showcase/store) | Category-filtered products, add/update/delete, `AgRetryPolicy` — an unpaged `list`, a filter kept in the controller and loaded through `refresh()`, feature-specific reads |
-| [`showcase/tasks`](showcase/tasks) | Auth guard, go_router `ShellRoute` + `AgShellScope` with bottom nav, `AgStateService`, list writes shown with `emit(...)` — a complete architecture reference for a company-grade app |
-
 ---
 
 ## Working in this repo

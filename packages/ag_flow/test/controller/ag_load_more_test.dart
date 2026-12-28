@@ -44,6 +44,30 @@ void main() {
     expect(c.requested, [1, 2]);
   });
 
+  test('after a failed refresh, paging goes on from the pages on screen', () async {
+    final pages = <int, Object>{
+      1: [1],
+      2: [2],
+      3: [3],
+    };
+    final c = _Pager(pages);
+    await c.loadInitial();
+    await c.loadMore();
+
+    pages[1] = Exception('offline');
+    await c.refresh();
+    await c.refresh();
+    expect(c.state.dataOrNull, [1, 2]);
+
+    await c.loadMore();
+    expect(c.state.dataOrNull, [1, 2, 3]);
+
+    pages[1] = [1];
+    await c.refresh();
+    await c.loadMore();
+    expect(c.state.dataOrNull, [1, 2], reason: 'a refresh that worked starts over');
+  });
+
   test('by default an empty page ends paging', () async {
     final c = _Pager({
       1: [1],

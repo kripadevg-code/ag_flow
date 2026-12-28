@@ -28,7 +28,7 @@ class ProductsController extends AgBaseController<List<Product>> with AgList<Pro
   /// Kept as state, not applied once, so a pull-to-refresh keeps the filter.
   Future<void> filterByCategory(String? category) {
     _category = category;
-    return refresh();
+    return loadInitial();
   }
 
   Future<void> create(Product item) async {

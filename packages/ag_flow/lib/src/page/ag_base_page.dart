@@ -57,6 +57,11 @@ abstract class AgBasePage<C extends AgBaseController<dynamic>> extends Stateless
   /// Defaults to [AgBaseController.refresh].
   Future<void> onRefresh() => controller.refresh();
 
+  /// Overrides what happens when a refresh fails while data is on screen.
+  /// The data stays either way. Null = AG default: a snack bar with the
+  /// error and a button to try again.
+  void Function(BuildContext context, Object error)? get onRefreshError => null;
+
   /// Builds this page's content for the success state. Read `controller
   /// .state`/`controller.pagination` directly rather than receiving data
   /// as a parameter — `controller` is already available directly on this
@@ -71,6 +76,7 @@ abstract class AgBasePage<C extends AgBaseController<dynamic>> extends Stateless
       errorBuilder: errorBuilder,
       emptyBuilder: emptyBuilder,
       onRefresh: enablePullToRefresh ? onRefresh : null,
+      onRefreshError: onRefreshError,
       builder: (context, _) => buildSuccess(context),
     );
 
