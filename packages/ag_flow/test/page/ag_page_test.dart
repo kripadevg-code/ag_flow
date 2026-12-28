@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:ag_flow/ag_flow.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -5,8 +7,16 @@ import 'package:material_ui/material_ui.dart';
 class _FakeController extends AgBaseController<String> with AgRetrieve<String> {
   _FakeController() : super(autoLoadOnInit: false);
 
+  Exception? error;
+
   @override
-  Future<String> retrieve() async => 'data';
+  Future<String> retrieve() async {
+    if (error case final error?) {
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      throw error;
+    }
+    return 'data';
+  }
 
   void setState(AgPageState<String> next) => emit(next);
 }
@@ -251,6 +261,90 @@ void main() {
             'StackFit.passthrough must forward the same constraints the '
             'content had as a direct child, so nothing resizes mid-refresh',
       );
+    });
+  });
+
+  group('a failed refresh', () {
+    final error = Exception('No connection');
+
+    testWidgets('keeps the content, says why, and can be retried', (tester) async {
+      final controller = _FakeController()..setState(const AgPageState.success('data'));
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(
+        _harness(
+          AgPage<String>(controller: controller, builder: (context, data) => Text(data)),
+        ),
+      );
+
+      controller.error = error;
+      for (var i = 0; i < 2; i++) {
+        unawaited(controller.refresh());
+        await tester.pumpAndSettle();
+        expect(find.text('data'), findsOneWidget);
+        expect(find.byType(AgError), findsNothing);
+        expect(find.text('Exception: No connection'), findsOneWidget);
+      }
+
+      controller.error = null;
+      await tester.tap(find.text('Retry'));
+      await tester.pumpAndSettle();
+      expect(controller.state, const AgPageState.success('data'));
+      expect(find.text('Exception: No connection'), findsNothing);
+    });
+
+    testWidgets('the message goes away by itself', (tester) async {
+      final controller = _FakeController()
+        ..setState(const AgPageState.success('data'))
+        ..error = error;
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(
+        _harness(
+          AgPage<String>(controller: controller, builder: (context, data) => Text(data)),
+        ),
+      );
+      unawaited(controller.refresh());
+      await tester.pumpAndSettle();
+      expect(find.byType(SnackBar), findsOneWidget);
+
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      expect(find.byType(SnackBar), findsNothing);
+    });
+
+    testWidgets('goes to onRefreshError instead when one is given', (tester) async {
+      final controller = _FakeController()
+        ..setState(const AgPageState.success('data'))
+        ..error = error;
+      addTearDown(controller.dispose);
+      final errors = <Object>[];
+      await tester.pumpWidget(
+        _harness(
+          AgPage<String>(
+            controller: controller,
+            onRefreshError: (context, error) => errors.add(error),
+            builder: (context, data) => Text(data),
+          ),
+        ),
+      );
+      unawaited(controller.refresh());
+      await tester.pumpAndSettle();
+      expect(errors, [error]);
+      expect(find.byType(SnackBar), findsNothing);
+    });
+
+    testWidgets('without a Scaffold keeps the content and does not throw', (tester) async {
+      final controller = _FakeController()
+        ..setState(const AgPageState.success('data'))
+        ..error = error;
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: AgPage<String>(controller: controller, builder: (context, data) => Text(data)),
+        ),
+      );
+      unawaited(controller.refresh());
+      await tester.pumpAndSettle();
+      expect(find.text('data'), findsOneWidget);
     });
   });
 }

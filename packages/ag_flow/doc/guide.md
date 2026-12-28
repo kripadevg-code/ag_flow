@@ -295,6 +295,11 @@ with `refresh()`, and are disposed when their route is gone. A response
 that arrives after its page was closed, or after a newer request started,
 is dropped — never shown.
 
+If a refresh fails, the data already on screen stays, and a snack bar shows
+the error with a button to try again. To do something else, override
+`onRefreshError` in the page; the error is also in the state, as
+`AgPageSuccess.refreshError`.
+
 ## 7. Lists and pagination
 
 Every controller extends `AgBaseController<T>` and loads with its Repo's
@@ -337,9 +342,10 @@ AgListView<Product>(
 The header belongs to the list, so an empty list shows the page's
 `emptyBuilder` without it.
 
-A filter, search term or sort order is state the controller keeps, loaded
-through `refresh()`, so a pull-to-refresh keeps it and a newer request
-always wins over an older one:
+A filter, search term or sort order is state the controller keeps, so a
+pull-to-refresh keeps it and a newer request always wins over an older one.
+Load it with `loadInitial()`, not `refresh()`: this is other data, and a
+failed load must not leave the old list under the new filter:
 
 ```dart
 String? _category;
@@ -352,7 +358,7 @@ Future<List<Product>> list() {
 
 Future<void> filterByCategory(String? category) {
   _category = category;
-  return refresh();
+  return loadInitial();
 }
 ```
 
@@ -899,7 +905,7 @@ are ready to move, stay on `ag_flow: ^0.5.0`.
 | `extends AgDetailController<T, A>` + `arguments` | `extends AgBaseController<T>`, argument read from `AgRouteData.pathParameters` in the constructor |
 | `AgListBuilder<T, K>` | `AgListView<T>` |
 | `updateItems(...)` | `emit(AgPageState.success(...))` |
-| `pageQueryParams` | a filter field on the controller, loaded through `refresh()` |
+| `pageQueryParams` | a filter field on the controller, loaded through `loadInitial()` |
 | `AgApp(routes: AppPages.pages, ...)` | `MaterialApp.router(routerConfig: AppPages.router)` |
 | `AgRoute(path:, page:, binding:, guards:)` | `GoRoute(..., redirect: AgGuard.check(...), pageBuilder: AgRoutePage(...))` |
 | `AgShellRoute(binding:, ...)` | `ShellRoute(builder: ... AgShellScope(binding: ...))` |

@@ -39,15 +39,17 @@ mixin AgLoadMore<T> on AgBaseController<List<T>> {
 
   /// Loads page 1 and starts paging over.
   Future<List<T>> _firstPage() async {
-    // A (re)load starts paging over; an in-flight load-more is abandoned
-    // by the new request token rather than awaited.
-    _nextPage = 2;
-    _hasMore = true;
+    // An in-flight load-more is abandoned by the new request token rather
+    // than awaited. Paging itself starts over only once page 1 is here: if
+    // this load fails, the pages on screen stay, and so must their place.
     _isLoadingMore = false;
     _loadMoreError = null;
     final token = currentRequestToken;
     final items = await list();
-    if (isCurrentRequest(token)) _hasMore = !isLastPage(items);
+    if (isCurrentRequest(token)) {
+      _nextPage = 2;
+      _hasMore = !isLastPage(items);
+    }
     return items;
   }
 
@@ -55,8 +57,8 @@ mixin AgLoadMore<T> on AgBaseController<List<T>> {
   /// already loading. Safe to call on every scroll frame.
   Future<void> loadMore() async {
     final current = state;
-    // Not while refreshing: the refresh has already reset paging to page 2,
-    // so a page fetched now would advance past it before page 1 arrives.
+    // Not while refreshing: the refresh replaces the list, and starts
+    // paging over from page 2.
     if (current is! AgPageSuccess<List<T>> || current.isRefreshing || !_hasMore || _isLoadingMore) {
       return;
     }

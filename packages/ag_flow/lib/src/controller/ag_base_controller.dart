@@ -138,12 +138,16 @@ abstract class AgBaseController<T> extends ChangeNotifier implements AgInitializ
 
   /// Loads the data again. If data is already loaded, it stays visible (via
   /// [AgPageState.success]'s `isRefreshing` flag) instead of being
-  /// replaced by a loading indicator while the refresh is in flight.
+  /// replaced by a loading indicator while the refresh is in flight. It
+  /// stays if the refresh fails too, with [AgPageSuccess.refreshError] set.
+  ///
+  /// To load *other* data (another filter, another search), call
+  /// [loadInitial]: the old data would be wrong to keep.
   Future<void> refresh() async {
     final current = state;
     emit(
       current is AgPageSuccess<T>
-          ? current.copyWith(isRefreshing: true)
+          ? AgPageState.success(current.data, isRefreshing: true)
           : const AgPageState.loading(),
     );
     await _run();
@@ -163,11 +167,16 @@ abstract class AgBaseController<T> extends ChangeNotifier implements AgInitializ
       );
       // A developer's list()/retrieve() may throw anything (Exception, Error, a bare
       // String, ...) — AG's contract is to turn all of it into
-      // AgPageState.error, so this catch is deliberately unconstrained.
+      // state, so this catch is deliberately unconstrained.
       // ignore: avoid_catches_without_on_clauses
     } catch (error, stackTrace) {
       if (!isCurrentRequest(token)) return;
-      emit(AgPageState.error(error, stackTrace, state.dataOrNull));
+      final shown = state;
+      emit(
+        shown is AgPageSuccess<T>
+            ? AgPageState.success(shown.data, refreshError: error)
+            : AgPageState.error(error, stackTrace),
+      );
     }
   }
 

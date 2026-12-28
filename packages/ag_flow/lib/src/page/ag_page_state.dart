@@ -19,7 +19,8 @@ sealed class AgPageState<T> {
 
   const factory AgPageState.loading() = AgPageLoading<T>;
 
-  const factory AgPageState.success(T data, {bool isRefreshing}) = AgPageSuccess<T>;
+  const factory AgPageState.success(T data, {bool isRefreshing, Object? refreshError}) =
+      AgPageSuccess<T>;
 
   const factory AgPageState.empty() = AgPageEmpty<T>;
 
@@ -60,17 +61,24 @@ class AgPageLoading<T> extends AgPageState<T> {
 
 /// Data loaded successfully. [isRefreshing] is true while an
 /// `AgBaseController.refresh` is in flight, so previously loaded [data]
-/// can stay on screen instead of being replaced by a loading indicator.
+/// can stay on screen instead of being replaced by a loading indicator. If
+/// that refresh fails, [data] stays too, with the reason in [refreshError].
 class AgPageSuccess<T> extends AgPageState<T> {
-  const AgPageSuccess(this.data, {this.isRefreshing = false});
+  const AgPageSuccess(this.data, {this.isRefreshing = false, this.refreshError});
 
   final T data;
   final bool isRefreshing;
 
+  /// Why the last refresh failed, or `null`. Cleared when the next load
+  /// starts.
+  final Object? refreshError;
+
+  /// A copy with the given changes; [refreshError] is kept.
   AgPageSuccess<T> copyWith({T? data, bool? isRefreshing}) {
     return AgPageSuccess<T>(
       data ?? this.data,
       isRefreshing: isRefreshing ?? this.isRefreshing,
+      refreshError: refreshError,
     );
   }
 
@@ -81,13 +89,15 @@ class AgPageSuccess<T> extends AgPageState<T> {
   bool operator ==(Object other) =>
       other is AgPageSuccess<T> &&
       _dataEquality.equals(other.data, data) &&
-      other.isRefreshing == isRefreshing;
+      other.isRefreshing == isRefreshing &&
+      other.refreshError == refreshError;
 
   @override
-  int get hashCode => Object.hash(_dataEquality.hash(data), isRefreshing);
+  int get hashCode => Object.hash(_dataEquality.hash(data), isRefreshing, refreshError);
 
   @override
-  String toString() => 'AgPageState<$T>.success($data, isRefreshing: $isRefreshing)';
+  String toString() =>
+      'AgPageState<$T>.success($data, isRefreshing: $isRefreshing, refreshError: $refreshError)';
 }
 
 /// The load succeeded but produced no data to show.
@@ -104,9 +114,10 @@ class AgPageEmpty<T> extends AgPageState<T> {
   String toString() => 'AgPageState<$T>.empty()';
 }
 
-/// The load failed. [previousData] preserves whatever was on screen before
-/// the failing load/refresh, if any — a load-more failure is a distinct
-/// concept and never reaches this state (see `AgLoadMore.loadMoreError`).
+/// The load failed and there is nothing to show. A failed refresh keeps its
+/// data instead ([AgPageSuccess.refreshError]), and so does a failed
+/// load-more (`AgLoadMore.loadMoreError`). [previousData] is for a
+/// controller that emits this state itself; AG leaves it null.
 class AgPageError<T> extends AgPageState<T> {
   const AgPageError(this.error, [this.stackTrace, this.previousData]);
 

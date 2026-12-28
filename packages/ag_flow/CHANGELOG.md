@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.6.1
+
+- **Fix: a failed refresh replaced a loaded page with the error screen.**
+  The data now stays on screen, and a snack bar shows the error with a
+  button to try again. Override `onRefreshError` in the page to change
+  that. The error is in `AgPageSuccess.refreshError`; `AgPageError` is now
+  only for a page that has nothing to show.
+- **Changing a filter or search? Load it with `loadInitial()`**, not
+  `refresh()`: `refresh()` keeps the old data when it fails, which would be
+  the wrong list under the new filter. The guide's example has changed.
+- A paged list keeps its place after a failed refresh, so scrolling on
+  loads the right page.
+
 ## 0.6.0
 
 - **Breaking: built on `material_ui`**, Flutter's standalone Material

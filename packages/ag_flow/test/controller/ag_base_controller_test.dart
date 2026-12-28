@@ -102,24 +102,40 @@ void main() {
       },
     );
 
-    test(
-      'refresh preserves the previous data on failure via AgPageError.previousData',
-      () async {
-        var callCount = 0;
-        final controller = _FakeController(() async {
-          callCount++;
-          if (callCount == 1) return [1, 2];
-          throw StateError('refresh failed');
-        }, autoLoadOnInit: false);
+    test('a failed refresh keeps the data; the next load clears its error', () async {
+      final error = StateError('refresh failed');
+      var fail = false;
+      final controller = _FakeController(
+        () async => fail ? throw error : [1, 2],
+        autoLoadOnInit: false,
+      );
 
-        await controller.loadInitial();
-        await controller.refresh();
+      await controller.loadInitial();
+      fail = true;
+      await controller.refresh();
+      expect(controller.state, AgPageState<List<int>>.success(const [1, 2], refreshError: error));
 
-        final state = controller.state;
-        expect(state, isA<AgPageError<List<int>>>());
-        expect((state as AgPageError<List<int>>).previousData, [1, 2]);
-      },
-    );
+      fail = false;
+      final refreshing = controller.refresh();
+      expect(
+        controller.state,
+        const AgPageState<List<int>>.success([1, 2], isRefreshing: true),
+      );
+      await refreshing;
+      expect(controller.state, const AgPageState<List<int>>.success([1, 2]));
+    });
+
+    test('a failed loadInitial shows the error, even over loaded data', () async {
+      var fail = false;
+      final controller = _FakeController(
+        () async => fail ? throw StateError('failed') : [1],
+        autoLoadOnInit: false,
+      );
+      await controller.loadInitial();
+      fail = true;
+      await controller.loadInitial();
+      expect(controller.state, isA<AgPageError<List<int>>>());
+    });
 
     test('retry re-runs the initial load', () async {
       final controller = _FakeController(
