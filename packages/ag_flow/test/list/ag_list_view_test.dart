@@ -3,10 +3,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 class _Plain extends AgBaseController<List<int>> with AgList<int> {
-  _Plain() : super(autoLoadOnInit: false);
+  _Plain([this.items = const [1, 2, 3]]) : super(autoLoadOnInit: false);
+
+  final List<int> items;
 
   @override
-  Future<List<int>> list() async => [1, 2, 3];
+  Future<List<int>> list() async => items;
 }
 
 class _Paged extends AgBaseController<List<int>> with AgLoadMore<int> {
@@ -148,5 +150,67 @@ void main() {
     );
 
     expect(find.byType(Divider), findsNWidgets(2));
+  });
+
+  testWidgets('the header scrolls away with the items', (tester) async {
+    final c = _Paged();
+    addTearDown(c.dispose);
+    await c.loadInitial();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AgListView<int>(
+            controller: c,
+            header: const SizedBox(height: 80, child: Text('summary')),
+            padding: const EdgeInsets.all(10),
+            separatorBuilder: (context, index) => const SizedBox(height: 5),
+            itemBuilder: (context, item, index) => SizedBox(height: 50, child: Text('item $item')),
+          ),
+        ),
+      ),
+    );
+
+    expect(tester.getTopLeft(find.text('summary')), const Offset(10, 10));
+    expect(tester.getTopLeft(find.text('item 0')), const Offset(10, 90));
+
+    await _scrollToEnd(tester);
+
+    expect(find.text('summary'), findsNothing);
+    expect(c.requested, [1, 2], reason: 'paging still works under a header');
+  });
+
+  testWidgets('without padding the last item stays clear of the system bar, '
+      'as in ListView', (tester) async {
+    tester.view.padding = const FakeViewPadding(top: 90, bottom: 120);
+    addTearDown(tester.view.reset);
+    double? bottomSeenByRows;
+    Future<Rect> lastItem(Widget list) async {
+      await tester.pumpWidget(MaterialApp(home: Material(child: list)));
+      await _scrollToEnd(tester);
+      return tester.getRect(find.text('item 19'));
+    }
+
+    Widget row(BuildContext context, int index) {
+      bottomSeenByRows = MediaQuery.paddingOf(context).bottom;
+      return SizedBox(height: 50, child: Text('item $index'));
+    }
+
+    final plain = _Plain(List.generate(20, (i) => i));
+    addTearDown(plain.dispose);
+    await plain.loadInitial();
+    final ours = await lastItem(
+      AgListView<int>(controller: plain, itemBuilder: (context, item, index) => row(context, item)),
+    );
+    expect(bottomSeenByRows, 0);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Material(child: ListView.builder(itemCount: 20, itemBuilder: row)),
+      ),
+    );
+    await tester.drag(find.byType(ListView), const Offset(0, -5000));
+    await tester.pumpAndSettle();
+    expect(ours, tester.getRect(find.text('item 19')));
   });
 }
