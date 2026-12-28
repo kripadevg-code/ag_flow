@@ -33,6 +33,7 @@
   apply to the query too.
 - The load-more error slot shows the plain message of an
   `AgRepoException`, not its technical text.
+- Tested on Flutter 3.50.4 as well as 3.47.
 - A route's Controller is disposed before the Repo and Service it uses.
 - The guide shows bottom-bar tabs that stay alive, with go_router's own
   `StatefulShellRoute.indexedStack`.
