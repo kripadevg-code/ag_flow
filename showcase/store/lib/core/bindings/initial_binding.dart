@@ -1,4 +1,5 @@
 import 'package:ag_flow/ag_flow.dart';
+import 'package:ag_showcase_store/core/bag/bag_service.dart';
 
 /// Registers the single, shared [ApiProvider] used by every Service in
 /// the app (see requirments/ag_endpoint_rules.md §22).
@@ -17,5 +18,8 @@ class InitialBinding extends AgBinding {
       ),
       permanent: true,
     );
+
+    // The bag outlives the pages that show it.
+    put<BagService>(BagService(), permanent: true);
   }
 }

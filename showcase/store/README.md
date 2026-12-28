@@ -1,17 +1,29 @@
-# ag_showcase_store
+# Daily Goods
 
-A new Flutter project.
+A shop with categories, product pages and a bag. Built with [AG Flow](../../README.md).
 
-## Getting Started
+![Daily Goods on an Android phone](../../packages/ag_flow/doc/screenshots/store.webp)
 
-This project is a starting point for a Flutter application.
+## What to look at
 
-A few resources to get you started if this is your first Flutter project:
+- A category filter kept in the Controller and loaded with `refresh()`
+- A page body of your own: `buildSuccess` returns a plain `GridView`, and loading, error and empty states still work
+- One bag shared by every page: [`BagService`](lib/core/bag/bag_service.dart) is an `AgStateService`
+- `AgRetryPolicy`: failed requests are retried before the user sees an error
+- Add, edit and delete with the same method names on every layer
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Backend
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+[fakestoreapi.com](https://fakestoreapi.com). It accepts writes but does not keep them.
+
+## Run it
+
+From this folder, create the platform folder you need, then run:
+
+```bash
+flutter create --platforms=android,ios .
+flutter run
+```
+
+On Android, a release build needs the `INTERNET` permission in
+`android/app/src/main/AndroidManifest.xml`; debug and profile builds have it.

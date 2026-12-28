@@ -1,5 +1,6 @@
 import 'package:ag_showcase_tasks/core/bindings/initial_binding.dart';
 import 'package:ag_showcase_tasks/core/routes/app_pages.dart';
+import 'package:ag_showcase_tasks/core/theme/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -28,7 +29,8 @@ void main() {
 ///                         detail page whose data is a filtered list
 ///   AgBuilder          — lightweight reactive rebuild for the Profile screen
 ///
-/// Backend: jsonplaceholder.typicode.com (public demo API — no auth needed).
+/// Backend: `DemoBackend`, an in-memory `ApiProvider`, so the app needs no
+/// network. Swapping in a real server is one line in `InitialBinding`.
 /// Auth is simulated client-side to demonstrate the guard flow.
 class TasksShowcaseApp extends StatelessWidget {
   const TasksShowcaseApp({super.key});
@@ -40,17 +42,8 @@ class TasksShowcaseApp extends StatelessWidget {
       // The router starts on /login — GuestGuard will redirect to /tasks if
       // a real app had a stored session token.
       routerConfig: AppPages.router,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF5B6EF5)),
-        useMaterial3: true,
-      ),
-      darkTheme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF5B6EF5),
-          brightness: Brightness.dark,
-        ),
-        useMaterial3: true,
-      ),
+      theme: AppTheme.of(Brightness.light),
+      darkTheme: AppTheme.of(Brightness.dark),
     );
   }
 }

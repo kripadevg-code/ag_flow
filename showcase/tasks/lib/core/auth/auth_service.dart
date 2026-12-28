@@ -26,6 +26,7 @@ class AuthService extends AgStateService {
   bool get isLoggedIn => _isLoggedIn;
   int get userId => _userId;
   String get displayName => _displayName;
+  String get firstName => _displayName.split(' ').first;
 
   /// Simulates a successful login. In production this would verify
   /// credentials against your API, store a JWT in secure storage, and set
@@ -35,13 +36,14 @@ class AuthService extends AgStateService {
     await Future<void>.delayed(const Duration(milliseconds: 600));
 
     // Simulate a credential check — accept any non-empty pair.
-    if (email.isEmpty || password.isEmpty) {
+    if (email.split('@').first.isEmpty || password.isEmpty) {
       throw Exception('Email and password are required.');
     }
 
     _isLoggedIn = true;
-    _userId = 1; // jsonplaceholder user id
-    _displayName = email.split('@').first;
+    _userId = 1;
+    final name = email.split('@').first;
+    _displayName = name[0].toUpperCase() + name.substring(1);
     notifyListeners();
   }
 

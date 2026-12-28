@@ -7,6 +7,15 @@ version: 0.6.0
 repository: https://github.com/kripadevg-code/ag_flow
 homepage: https://github.com/kripadevg-code/ag_flow
 issue_tracker: https://github.com/kripadevg-code/ag_flow/issues
+screenshots:
+  - description: Three apps built with AG Flow - a task planner, a shop and a magazine.
+    path: doc/screenshots/showcase.webp
+  - description: AG Tasks - guards, tabs, paging, optimistic writes and offline reads.
+    path: doc/screenshots/tasks.webp
+  - description: Daily Goods - category filters, a custom grid and a shared bag.
+    path: doc/screenshots/store.webp
+  - description: Long Reads - endless scrolling and deep-linked pages.
+    path: doc/screenshots/blog.webp
 resolution: workspace
 
 environment:

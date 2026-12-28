@@ -12,13 +12,20 @@ class ProductError extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text('$error', textAlign: TextAlign.center),
-          const SizedBox(height: 8),
-          FilledButton(onPressed: onRetry, child: const Text('Retry')),
-        ],
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.cloud_off_outlined, size: 44, color: Theme.of(context).colorScheme.primary),
+            const SizedBox(height: 16),
+            Text("Couldn't open the shop", style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 4),
+            const Text('Check your connection, then try again.', textAlign: TextAlign.center),
+            const SizedBox(height: 20),
+            FilledButton(onPressed: onRetry, child: const Text('Try again')),
+          ],
+        ),
       ),
     );
   }

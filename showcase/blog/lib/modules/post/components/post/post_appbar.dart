@@ -1,8 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 
-/// The app bar for the Post page.
-/// Generated as a starting point — customize freely, or delete this file
-/// and its use in the page to fall back to no app bar.
+/// The masthead, with the button that writes a new story.
 class PostAppBar extends AppBar {
-  PostAppBar({super.key}) : super(title: const Text('Posts'));
+  PostAppBar({required VoidCallback onWrite, required TextStyle? titleStyle, super.key})
+    : super(
+        toolbarHeight: 68,
+        titleSpacing: 20,
+        title: Text('Long Reads', style: titleStyle),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.edit_square),
+            tooltip: 'Write a story',
+            onPressed: onWrite,
+          ),
+          const SizedBox(width: 8),
+        ],
+      );
 }

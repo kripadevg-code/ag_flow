@@ -8,9 +8,13 @@ the Service declares which backend actions it supports, one mixin each.
 No third-party state-management dependency. Routing is your app's own
 go_router; the network layer is an interface you can swap.
 
+![Three apps built with AG Flow: a task planner, a shop and a magazine](https://raw.githubusercontent.com/kripadevg-code/ag_flow/main/packages/ag_flow/doc/screenshots/showcase.webp)
+
 **Read the [developer guide](doc/guide.md)** for the full walkthrough.
 
 ## Install
+
+Needs Flutter 3.47 or newer.
 
 ```bash
 flutter pub add ag_flow go_router material_ui
@@ -141,4 +145,9 @@ class ProductsPage extends AgBasePage<ProductsController> {
 - **Feature-specific methods** (search, filters) sit beside the standard
   ones and pass down the same layers.
 
-See the [showcase apps](../../showcase) for complete, running examples.
+## Showcase apps
+
+The pictures above are three complete apps you can run:
+[AG Tasks](https://github.com/kripadevg-code/ag_flow/tree/main/showcase/tasks),
+[Daily Goods](https://github.com/kripadevg-code/ag_flow/tree/main/showcase/store) and
+[Long Reads](https://github.com/kripadevg-code/ag_flow/tree/main/showcase/blog).

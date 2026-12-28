@@ -39,7 +39,7 @@ class _LoginPageState extends State<LoginPage> {
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 400),
               child: AgBuilder(
@@ -53,24 +53,32 @@ class _LoginPageState extends State<LoginPage> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         // ── Branding ─────────────────────────────────
-                        const SizedBox(height: 32),
-                        Icon(
-                          Icons.check_circle_outline_rounded,
-                          size: 64,
-                          color: Theme.of(context).colorScheme.primary,
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: Container(
+                            width: 68,
+                            height: 68,
+                            decoration: BoxDecoration(
+                              color: Theme.of(context).colorScheme.primary,
+                              borderRadius: BorderRadius.circular(22),
+                            ),
+                            child: Icon(
+                              Icons.check_rounded,
+                              size: 42,
+                              color: Theme.of(context).colorScheme.onPrimary,
+                            ),
+                          ),
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 28),
                         Text(
-                          'AG Tasks',
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.headlineMedium
-                              ?.copyWith(fontWeight: FontWeight.bold),
+                          'Get today done.',
+                          style: Theme.of(context).textTheme.headlineMedium,
                         ),
+                        const SizedBox(height: 8),
                         Text(
-                          'Sign in to your workspace',
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: Theme.of(context).colorScheme.outline,
+                          'This is a demo: any email and password will sign you in.',
+                          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
                           ),
                         ),
                         const SizedBox(height: 40),
@@ -83,7 +91,6 @@ class _LoginPageState extends State<LoginPage> {
                           decoration: const InputDecoration(
                             labelText: 'Email',
                             prefixIcon: Icon(Icons.email_outlined),
-                            border: OutlineInputBorder(),
                           ),
                           validator: (v) => (v == null || v.isEmpty) ? 'Enter your email' : null,
                         ),
@@ -97,7 +104,6 @@ class _LoginPageState extends State<LoginPage> {
                           decoration: const InputDecoration(
                             labelText: 'Password',
                             prefixIcon: Icon(Icons.lock_outline_rounded),
-                            border: OutlineInputBorder(),
                           ),
                           validator: (v) => (v == null || v.isEmpty) ? 'Enter your password' : null,
                           onFieldSubmitted: (_) => _submit(),
@@ -114,7 +120,7 @@ class _LoginPageState extends State<LoginPage> {
                             ),
                             decoration: BoxDecoration(
                               color: Theme.of(context).colorScheme.errorContainer,
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: BorderRadius.circular(16),
                             ),
                             child: Text(
                               error,
@@ -129,9 +135,6 @@ class _LoginPageState extends State<LoginPage> {
                         // ── Sign in button ────────────────────────────
                         FilledButton(
                           onPressed: isLoading ? null : _submit,
-                          style: FilledButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(vertical: 16),
-                          ),
                           child: isLoading
                               ? const SizedBox(
                                   height: 20,

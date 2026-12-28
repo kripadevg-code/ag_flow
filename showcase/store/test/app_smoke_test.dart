@@ -1,5 +1,6 @@
 import 'package:ag_flow/ag_flow.dart';
 import 'package:ag_showcase_store/core/arguments/arguments.dart';
+import 'package:ag_showcase_store/core/bag/bag_service.dart';
 import 'package:ag_showcase_store/core/bindings/initial_binding.dart';
 import 'package:ag_showcase_store/core/routes/route_management.dart';
 import 'package:ag_showcase_store/main.dart';
@@ -88,6 +89,18 @@ void main() {
     expect(details.lookupId, 2);
     await details.update(Product.fromJson(FakeApi.item(2)));
     expect(details.state, isA<AgPageSuccess<Product>>());
+
+    // The bag is shared: added on this page, counted on every page.
+    await tester.tap(find.text('Add to bag'));
+    await tester.tap(find.text('Add to bag'));
+    await tester.pumpAndSettle();
+    expect(BagService.instance.count, 2);
+    expect(BagService.instance.total, 20);
+    await tester.tap(find.byTooltip('Bag, 2 items').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Place order'));
+    await tester.pumpAndSettle();
+    expect(BagService.instance.count, 0);
 
     expect(
       api.calls,

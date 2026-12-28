@@ -32,7 +32,7 @@ class _RegisterPageState extends State<RegisterPage> {
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 400),
               child: AgBuilder(
@@ -51,7 +51,6 @@ class _RegisterPageState extends State<RegisterPage> {
                           decoration: const InputDecoration(
                             labelText: 'Full name',
                             prefixIcon: Icon(Icons.person_outline),
-                            border: OutlineInputBorder(),
                           ),
                           validator: (v) => (v == null || v.isEmpty) ? 'Enter your name' : null,
                         ),
@@ -63,7 +62,6 @@ class _RegisterPageState extends State<RegisterPage> {
                           decoration: const InputDecoration(
                             labelText: 'Email',
                             prefixIcon: Icon(Icons.email_outlined),
-                            border: OutlineInputBorder(),
                           ),
                           validator: (v) => (v == null || v.isEmpty) ? 'Enter your email' : null,
                         ),
@@ -74,7 +72,6 @@ class _RegisterPageState extends State<RegisterPage> {
                           decoration: const InputDecoration(
                             labelText: 'Password',
                             prefixIcon: Icon(Icons.lock_outline_rounded),
-                            border: OutlineInputBorder(),
                           ),
                           validator: (v) =>
                               (v == null || v.length < 6) ? 'Minimum 6 characters' : null,
@@ -86,7 +83,7 @@ class _RegisterPageState extends State<RegisterPage> {
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
                               color: Theme.of(context).colorScheme.errorContainer,
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: BorderRadius.circular(16),
                             ),
                             child: Text(
                               error,
@@ -99,9 +96,6 @@ class _RegisterPageState extends State<RegisterPage> {
                         const SizedBox(height: 24),
                         FilledButton(
                           onPressed: isLoading ? null : _submit,
-                          style: FilledButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(vertical: 16),
-                          ),
                           child: isLoading
                               ? const SizedBox(
                                   height: 20,

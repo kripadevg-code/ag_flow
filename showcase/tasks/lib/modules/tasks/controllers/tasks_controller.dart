@@ -5,9 +5,8 @@ import 'package:ag_showcase_tasks/modules/tasks/repos/tasks_repo.dart';
 /// Paginated tasks list controller.
 ///
 /// Loading and refresh come from [AgBaseController], paging from
-/// [AgLoadMore]. This app's backend (jsonplaceholder) doesn't persist
-/// writes, and a refresh would also jump the list back to the top, so each
-/// write reflects the mutation directly in the shown list.
+/// [AgLoadMore]. [update] and [destroy] change the shown list directly, so
+/// a tap is instant and the list keeps its scroll position.
 class TasksController extends AgBaseController<List<Task>> with AgLoadMore<Task> {
   TasksController(this._repo);
 
@@ -21,12 +20,11 @@ class TasksController extends AgBaseController<List<Task>> with AgLoadMore<Task>
   @override
   bool isLastPage(List<Task> items) => _repo.isLastPage(items);
 
-  /// Creates the task, then prepends what the backend returned —
-  /// jsonplaceholder echoes back a fixed id and doesn't persist, so a
-  /// refresh would never show it.
+  /// Creates the task, then reloads: the backend sorts by due date, so only
+  /// it knows where the new task goes.
   Future<void> create(Task item) async {
-    final created = await _repo.create(item);
-    _show([created, ..._shown]);
+    await _repo.create(item);
+    await refresh();
   }
 
   /// Replaces the task optimistically: the list shows [item] immediately

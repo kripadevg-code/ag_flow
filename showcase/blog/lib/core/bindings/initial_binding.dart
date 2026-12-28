@@ -6,7 +6,7 @@ class InitialBinding extends AgBinding {
   @override
   void dependencies() {
     put<ApiProvider>(
-      ApiProvider(baseUrl: 'https://jsonplaceholder.typicode.com'),
+      ApiProvider(baseUrl: 'https://dummyjson.com'),
       permanent: true,
     );
   }

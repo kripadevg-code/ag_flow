@@ -27,6 +27,9 @@ class TasksRepo extends AgBaseRepo {
     }
   }
 
+  Future<List<Task>> listForProject(int projectId) =>
+      guard(() => _service.listForProject(projectId));
+
   bool isLastPage(List<Task> items) => _service.pagination.isLastPage(items);
 
   // Writes are not queued offline: a failed write still fails, so the

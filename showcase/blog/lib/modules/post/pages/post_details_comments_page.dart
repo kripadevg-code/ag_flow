@@ -27,29 +27,44 @@ class PostDetailsCommentsPage extends AgBasePage<PostDetailsCommentsController> 
   @override
   Widget buildSuccess(BuildContext context) {
     final comments = controller.state.dataOrNull!;
+    final theme = Theme.of(context);
     return ListView.separated(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.fromLTRB(20, 4, 20, 20 + MediaQuery.paddingOf(context).bottom),
       itemCount: comments.length,
       separatorBuilder: (context, index) => const Divider(),
       itemBuilder: (context, index) {
         final comment = comments[index];
         return Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Column(
+          padding: const EdgeInsets.symmetric(vertical: 18),
+          child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                comment.name,
-                style: Theme.of(context).textTheme.titleSmall
-                    ?.copyWith(fontWeight: FontWeight.bold),
+              CircleAvatar(
+                radius: 22,
+                backgroundColor: theme.colorScheme.surfaceContainerHighest,
+                child: Text(comment.author[0]),
               ),
-              Text(
-                comment.email,
-                style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(color: Theme.of(context).colorScheme.outline),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      comment.author,
+                      style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(comment.body, style: theme.textTheme.bodyLarge),
+                    const SizedBox(height: 6),
+                    Text(
+                      '${comment.likes} likes',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              const SizedBox(height: 6),
-              Text(comment.body),
             ],
           ),
         );

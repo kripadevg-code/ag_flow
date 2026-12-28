@@ -8,16 +8,15 @@ class PostDetailsAppBar extends AppBar {
     required VoidCallback onDelete,
     super.key,
   }) : super(
-         title: const Text('Post'),
          actions: [
            IconButton(
              icon: const Icon(Icons.edit_outlined),
-             tooltip: 'Edit',
+             tooltip: 'Edit story',
              onPressed: onEdit,
            ),
            IconButton(
              icon: const Icon(Icons.delete_outline),
-             tooltip: 'Delete',
+             tooltip: 'Delete story',
              onPressed: onDelete,
            ),
          ],

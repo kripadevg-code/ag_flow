@@ -1,10 +1,14 @@
 import 'package:ag_flow/ag_flow.dart';
 import 'package:ag_showcase_blog/core/arguments/arguments.dart';
 import 'package:ag_showcase_blog/core/routes/route_management.dart';
+import 'package:ag_showcase_blog/core/theme/app_theme.dart';
 import 'package:ag_showcase_blog/modules/post/components/details/post_details_appbar.dart';
 import 'package:ag_showcase_blog/modules/post/components/details/post_details_empty.dart';
 import 'package:ag_showcase_blog/modules/post/components/details/post_details_error.dart';
 import 'package:ag_showcase_blog/modules/post/components/details/post_details_loading.dart';
+import 'package:ag_showcase_blog/modules/post/components/post/post_byline.dart';
+import 'package:ag_showcase_blog/modules/post/components/post/post_cover.dart';
+import 'package:ag_showcase_blog/modules/post/components/post/post_form.dart';
 import 'package:ag_showcase_blog/modules/post/controllers/post_details_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -13,11 +17,11 @@ class PostDetailsPage extends AgBasePage<PostDetailsController> {
 
   @override
   PreferredSizeWidget? appBar(BuildContext context) => PostDetailsAppBar(
-    onEdit: () => _showEditDialog(context),
+    onEdit: () => _edit(context),
     onDelete: _deleteAndGoBack,
   );
 
-  /// jsonplaceholder never actually removes the post — this is a live
+  /// dummyjson never actually removes the post — this is a live
   /// demo of the DELETE call itself, not a persistence guarantee — so on
   /// success we simply pop back to the list rather than trying to reflect
   /// the deletion anywhere.
@@ -41,79 +45,53 @@ class PostDetailsPage extends AgBasePage<PostDetailsController> {
   @override
   Widget buildSuccess(BuildContext context) {
     final data = controller.state.dataOrNull!;
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(data.title, style: Theme.of(context).textTheme.headlineSmall),
-          const SizedBox(height: 8),
-          Text(
-            'by user ${data.userId}',
-            style: Theme.of(context).textTheme.bodySmall
-                ?.copyWith(color: Theme.of(context).colorScheme.outline),
+    final theme = Theme.of(context);
+    return ListView(
+      padding: EdgeInsets.only(bottom: 32 + MediaQuery.paddingOf(context).bottom),
+      children: [
+        AspectRatio(
+          aspectRatio: 1.3,
+          child: SizedBox(
+            width: double.infinity,
+            child: PostCover(post: data),
           ),
-          const SizedBox(height: 16),
-          Text(data.body, style: Theme.of(context).textTheme.bodyLarge),
-          const SizedBox(height: 24),
-          FilledButton(
-            onPressed: () => RouteManagement.goToPostDetailsCommentsPage(
-              PostDetailsCommentsPageArgument(postId: data.id),
-            ),
-            child: const Text('View Comments'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _showEditDialog(BuildContext context) {
-    final data = controller.state.dataOrNull;
-    if (data == null) return;
-
-    final titleController = TextEditingController(text: data.title);
-    final bodyController = TextEditingController(text: data.body);
-
-    showDialog<void>(
-      context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          title: const Text('Edit post'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              TextField(
-                controller: titleController,
-                decoration: const InputDecoration(labelText: 'Title'),
-                autofocus: true,
+              PostByline(post: data),
+              const SizedBox(height: 10),
+              Text(data.title, style: theme.textTheme.headlineLarge),
+              const SizedBox(height: 20),
+              Text(
+                data.body,
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  fontFamily: AppTheme.serif,
+                  fontFamilyFallback: AppTheme.serifFallback,
+                  fontSize: 18,
+                  height: 1.65,
+                ),
               ),
-              TextField(
-                controller: bodyController,
-                decoration: const InputDecoration(labelText: 'Body'),
-                maxLines: 3,
+              const SizedBox(height: 28),
+              OutlinedButton.icon(
+                onPressed: () => RouteManagement.goToPostDetailsCommentsPage(
+                  PostDetailsCommentsPageArgument(postId: data.id),
+                ),
+                icon: const Icon(Icons.chat_bubble_outline, size: 18),
+                label: const Text('Read the comments'),
               ),
             ],
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              onPressed: () {
-                controller.update(
-                  data.copyWith(
-                    title: titleController.text,
-                    body: bodyController.text,
-                  ),
-                );
-                Navigator.of(dialogContext).pop();
-              },
-              child: const Text('Save'),
-            ),
-          ],
-        );
-      },
+        ),
+      ],
     );
+  }
+
+  void _edit(BuildContext context) {
+    final data = controller.state.dataOrNull;
+    if (data == null) return;
+    PostForm.show(context, post: data, onSave: controller.update);
   }
 }

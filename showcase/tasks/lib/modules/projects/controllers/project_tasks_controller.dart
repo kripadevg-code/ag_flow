@@ -18,10 +18,15 @@ class ProjectTasksController extends AgBaseController<List<Task>> with AgList<Ta
   final TasksRepo _repo;
 
   @override
-  Future<List<Task>> list() async {
-    // jsonplaceholder does not filter todos by post id, so we read all
-    // and filter client-side — this is intentional for the demo.
-    final tasks = await _repo.list();
-    return tasks.where((t) => t.userId == argument.projectId % 10 + 1).toList();
+  Future<List<Task>> list() => _repo.listForProject(argument.projectId);
+
+  Future<void> toggleCompleted(Task task) async {
+    await _repo.update(task.id, task.copyWith(completed: !task.completed));
+    await refresh();
+  }
+
+  Future<void> destroy(int id) async {
+    await _repo.destroy(id);
+    await refresh();
   }
 }
