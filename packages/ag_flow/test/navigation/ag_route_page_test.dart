@@ -88,6 +88,74 @@ class _OtherTabPage extends AgBasePage<_OtherTabController> {
   Widget buildSuccess(BuildContext context) => const Text('second tab');
 }
 
+class _CountedProductController extends AgBaseController<String> with AgRetrieve<String> {
+  _CountedProductController() : id = AgRouteData.pathParameters['id']! {
+    created++;
+  }
+
+  static int created = 0;
+  static int disposed = 0;
+
+  final String id;
+
+  @override
+  Future<String> retrieve() async => 'product $id';
+
+  @override
+  void dispose() {
+    disposed++;
+    super.dispose();
+  }
+}
+
+class _CountedProductBinding extends AgBinding {
+  @override
+  void dependencies() => lazyPut(_CountedProductController.new);
+}
+
+class _CountedProductPage extends AgBasePage<_CountedProductController> {
+  const _CountedProductPage({super.key});
+
+  @override
+  Widget buildSuccess(BuildContext context) => Text('${controller.state.dataOrNull}');
+}
+
+class _OrderService extends ChangeNotifier {
+  _OrderService(this.order);
+
+  final List<String> order;
+
+  @override
+  void dispose() {
+    order.add('service');
+    super.dispose();
+  }
+}
+
+class _OrderController extends ChangeNotifier {
+  _OrderController(this.service);
+
+  final _OrderService service;
+
+  @override
+  void dispose() {
+    service.order.add('controller');
+    super.dispose();
+  }
+}
+
+class _OrderBinding extends AgBinding {
+  _OrderBinding(this.order);
+
+  final List<String> order;
+
+  @override
+  void dependencies() {
+    lazyPut(() => _OrderService(order));
+    lazyPut(() => _OrderController(AgLocator.find()));
+  }
+}
+
 class _ProductController extends AgBaseController<String> with AgRetrieve<String> {
   _ProductController() : id = AgRouteData.pathParameters['id']!;
 
@@ -547,5 +615,96 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     expect(first.disposeCalls, 1);
     expect(AgLocator.find<_OtherTabController>, throwsStateError);
+  });
+
+  GoRouter productRouter({AgTransition transition = AgTransition.rightToLeft}) {
+    final router = GoRouter(
+      initialLocation: '/product/7',
+      routes: [
+        GoRoute(
+          path: '/product/:id',
+          pageBuilder: (context, state) => AgRoutePage<void>(
+            key: state.pageKey,
+            pathParameters: state.pathParameters,
+            binding: _CountedProductBinding(),
+            transition: transition,
+            child: _CountedProductPage(key: state.pageKey),
+          ),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    _CountedProductController.created = 0;
+    _CountedProductController.disposed = 0;
+    return router;
+  }
+
+  testWidgets('going from one id to another opens the other one', (tester) async {
+    final router = productRouter();
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpAndSettle();
+    expect(find.text('product 7'), findsOneWidget);
+
+    router.go('/product/8');
+    await tester.pumpAndSettle();
+    expect(find.text('product 8'), findsOneWidget);
+    expect(find.text('product 7'), findsNothing);
+    expect(_CountedProductController.disposed, 1);
+
+    router.go('/product/8?tab=reviews');
+    await tester.pumpAndSettle();
+    expect(_CountedProductController.created, 2, reason: 'same id, same page');
+  });
+
+  testWidgets('hundreds of pushes and pops leave no controller behind', (tester) async {
+    final router = productRouter();
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpAndSettle();
+
+    for (var i = 0; i < 100; i++) {
+      for (var depth = 0; depth < 3; depth++) {
+        unawaited(router.push('/product/$i$depth'));
+        await tester.pumpAndSettle();
+      }
+      for (var depth = 0; depth < 3; depth++) {
+        router.pop();
+        await tester.pumpAndSettle();
+      }
+    }
+
+    expect(_CountedProductController.created, 301);
+    expect(_CountedProductController.disposed, 300);
+    expect(find.text('product 7'), findsOneWidget);
+  });
+
+  testWidgets('AgTransition.platform pops with the iOS edge swipe', (tester) async {
+    final router = productRouter(transition: AgTransition.platform);
+    await tester.pumpWidget(
+      MaterialApp.router(
+        theme: ThemeData(platform: TargetPlatform.iOS),
+        routerConfig: router,
+      ),
+    );
+    await tester.pumpAndSettle();
+    unawaited(router.push('/product/8'));
+    await tester.pumpAndSettle();
+    expect(find.text('product 8'), findsOneWidget);
+
+    final swipe = await tester.startGesture(const Offset(5, 300));
+    await swipe.moveBy(const Offset(300, 0));
+    await swipe.moveBy(const Offset(300, 0));
+    await swipe.up();
+    await tester.pumpAndSettle();
+
+    expect(find.text('product 7'), findsOneWidget);
+    expect(_CountedProductController.disposed, 1);
+  });
+
+  test('a scope disposes the Controller before the Service it uses', () {
+    final order = <String>[];
+    final scope = AgBinding.acquire(_OrderBinding(order));
+    AgLocator.find<_OrderController>();
+    AgBinding.release(scope);
+    expect(order, ['controller', 'service']);
   });
 }

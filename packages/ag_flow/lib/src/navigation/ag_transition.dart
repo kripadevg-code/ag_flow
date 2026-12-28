@@ -9,6 +9,10 @@ enum AgTransition {
   /// Cross-fades.
   fade,
 
+  /// The platform's own, from the app's `PageTransitionsTheme`: on iOS with
+  /// the swipe back from the edge, on Android with predictive back.
+  platform,
+
   /// No animation.
   none,
 }

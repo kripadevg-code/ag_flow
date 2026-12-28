@@ -72,7 +72,15 @@ class AgLoggingInterceptor extends Interceptor {
   /// log line).
   String _pathWithQuery(RequestOptions requestOptions) {
     final uri = requestOptions.uri;
-    return uri.hasQuery ? '${uri.path}?${uri.query}' : uri.path;
+    if (!uri.hasQuery) return uri.path;
+    final query = uri.query
+        .split('&')
+        .map((pair) {
+          final key = pair.split('=').first;
+          return _isMaskedKey(Uri.decodeQueryComponent(key)) ? '$key=***' : pair;
+        })
+        .join('&');
+    return '${uri.path}?$query';
   }
 
   Map<String, dynamic> _maskHeaders(Map<String, dynamic> headers) {
@@ -86,13 +94,18 @@ class AgLoggingInterceptor extends Interceptor {
   /// {"password": "..."}}` or a list of objects must not leak an unmasked
   /// value just because it isn't at the top level
   /// (requirments/ag_endpoint_rules.md §24).
+  /// Whether [key] is one of [AgLogOptions.maskedBodyKeys], however it is
+  /// written: `accessToken`, `access_token` and `access-token` are one key.
+  bool _isMaskedKey(String key) {
+    final lower = key.toLowerCase();
+    return options.maskedBodyKeys.contains(lower) ||
+        options.maskedBodyKeys.contains(lower.replaceAll(RegExp('[_-]'), ''));
+  }
+
   Object? _maskBody(Object? data) {
     if (data is Map) {
       return data.map((key, value) {
-        final masked = options.maskedBodyKeys.contains(
-          key.toString().toLowerCase(),
-        );
-        return MapEntry(key, masked ? '***' : _maskBody(value));
+        return MapEntry(key, _isMaskedKey('$key') ? '***' : _maskBody(value));
       });
     }
     if (data is List) {

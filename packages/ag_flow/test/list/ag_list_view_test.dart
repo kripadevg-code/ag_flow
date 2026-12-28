@@ -26,6 +26,21 @@ class _Paged extends AgBaseController<List<int>> with AgLoadMore<int> {
   }
 }
 
+/// Pages of three rows: too short to scroll on any test screen.
+class _ShortPages extends AgBaseController<List<int>> with AgLoadMore<int> {
+  _ShortPages({this.failPage}) : super(autoLoadOnInit: false);
+
+  int? failPage;
+  final List<int> requested = [];
+
+  @override
+  Future<List<int>> list({int page = 1}) async {
+    requested.add(page);
+    if (page == failPage) throw const AgRepoException('x', kind: AgRepoErrorKind.network);
+    return page > 100 ? const [] : List.generate(3, (i) => (page - 1) * 3 + i);
+  }
+}
+
 Widget _host(AgBaseController<List<int>> controller, {Widget? header}) {
   final list = AgListView<int>(
     controller: controller,
@@ -212,5 +227,72 @@ void main() {
     await tester.drag(find.byType(ListView), const Offset(0, -5000));
     await tester.pumpAndSettle();
     expect(ours, tester.getRect(find.text('item 19')));
+  });
+
+  testWidgets('pages too short to scroll load until the screen is full', (tester) async {
+    final c = _ShortPages();
+    addTearDown(c.dispose);
+    await c.loadInitial();
+    await tester.pumpWidget(_host(c));
+    await tester.pumpAndSettle();
+
+    // 600 / 50 = 12 rows fill the screen; one more page makes it scroll.
+    expect(c.requested, [1, 2, 3, 4, 5]);
+  });
+
+  testWidgets('a list that a larger window makes short loads more', (tester) async {
+    addTearDown(tester.view.reset);
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(400, 100);
+    final c = _ShortPages();
+    addTearDown(c.dispose);
+    await c.loadInitial();
+    await tester.pumpWidget(_host(c));
+    await tester.pumpAndSettle();
+    expect(c.requested, [1]);
+
+    tester.view.physicalSize = const Size(400, 400);
+    await tester.pumpAndSettle();
+    expect(c.requested, [1, 2, 3]);
+  });
+
+  testWidgets('a short list does not hammer a failing backend', (tester) async {
+    final c = _ShortPages(failPage: 2);
+    addTearDown(c.dispose);
+    await c.loadInitial();
+    await tester.pumpWidget(_host(c));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 5));
+
+    expect(c.requested, [1, 2]);
+    expect(find.text('No connection. Check your network.'), findsOneWidget);
+  });
+
+  testWidgets('a long list builds only the rows near the screen', (tester) async {
+    final c = _Plain(List.generate(100000, (i) => i));
+    addTearDown(c.dispose);
+    await c.loadInitial();
+    var built = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AgListView<int>(
+            controller: c,
+            header: const SizedBox(height: 50),
+            itemBuilder: (context, item, index) {
+              built++;
+              return SizedBox(height: 50, child: Text('item $item'));
+            },
+          ),
+        ),
+      ),
+    );
+    expect(built, lessThan(30));
+
+    built = 0;
+    await c.refresh();
+    await tester.pump();
+    expect(built, lessThan(60), reason: 'a refresh rebuilds only those rows');
   });
 }

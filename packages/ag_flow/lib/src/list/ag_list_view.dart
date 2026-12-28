@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:ag_flow/src/controller/ag_base_controller.dart';
 import 'package:ag_flow/src/page/ag_page_state.dart';
 import 'package:ag_flow/src/state/ag_builder.dart';
+import 'package:ag_flow/src/widgets/ag_error.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A scrollable list of a controller's items.
@@ -192,9 +193,50 @@ class AgListView<T> extends StatelessWidget {
     if (pager.isLoadingMore) {
       return loadMoreBuilder?.call(context) ?? const _DefaultLoadMoreIndicator();
     }
-    if (pager.hasMore) return const SizedBox.shrink();
+    if (pager.hasMore) return _LoadMoreWhenShort(pager: pager);
     return noMoreItemsBuilder?.call(context);
   }
+}
+
+/// The empty footer while more pages remain. A page too short to scroll — a
+/// tablet, a desktop window — gives the user nothing to scroll, so this loads
+/// the next one itself, until the list fills its viewport.
+class _LoadMoreWhenShort extends StatefulWidget {
+  const _LoadMoreWhenShort({required this.pager});
+
+  final AgLoadMore<dynamic> pager;
+
+  @override
+  State<_LoadMoreWhenShort> createState() => _LoadMoreWhenShortState();
+}
+
+class _LoadMoreWhenShortState extends State<_LoadMoreWhenShort> {
+  @override
+  void didUpdateWidget(_LoadMoreWhenShort oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _checkAfterLayout();
+  }
+
+  // Runs on insertion, and again when the window or orientation changes.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    MediaQuery.maybeSizeOf(context);
+    _checkAfterLayout();
+  }
+
+  void _checkAfterLayout() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final position = context.findAncestorStateOfType<ScrollableState>()?.position;
+      if (position == null || !position.hasContentDimensions) return;
+      if (position.maxScrollExtent > position.minScrollExtent) return;
+      if (widget.pager.loadMoreError == null) unawaited(widget.pager.loadMore());
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
 }
 
 class _DefaultLoadMoreIndicator extends StatelessWidget {
@@ -229,7 +271,7 @@ class _DefaultLoadMoreError extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('Failed to load more: $error', textAlign: TextAlign.center),
+            Text(agErrorText(error), textAlign: TextAlign.center),
             const SizedBox(height: 8),
             OutlinedButton(onPressed: onRetry, child: const Text('Retry')),
           ],

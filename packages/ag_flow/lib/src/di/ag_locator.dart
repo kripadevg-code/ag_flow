@@ -221,7 +221,9 @@ final class AgScope {
     for (final owner in _owners) {
       AgLocator._owners[owner]?.remove(this);
     }
-    for (final instance in _instances.values) {
+    // Newest first: a Controller goes before the Repo and Service it uses,
+    // so its own dispose can still call them.
+    for (final instance in _instances.values.toList().reversed) {
       if (instance is ChangeNotifier) instance.dispose();
     }
     _instances.clear();

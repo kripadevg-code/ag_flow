@@ -1,3 +1,4 @@
+import 'package:ag_flow/src/network/ag_resend.dart';
 import 'package:dio/dio.dart';
 
 /// Configures [AgRetryInterceptor]'s retry behavior.
@@ -59,7 +60,7 @@ class AgRetryInterceptor extends Interceptor {
     await Future<void>.delayed(policy.backoff * (attempt + 1));
     err.requestOptions.extra[_attemptKey] = attempt + 1;
     try {
-      final response = await _dio.fetch<dynamic>(err.requestOptions);
+      final response = await resend(_dio, err.requestOptions);
       handler.resolve(response);
     } on DioException catch (retryError) {
       handler.next(retryError);

@@ -43,5 +43,5 @@ export 'src/service/mixins/ag_retrieve_mixin.dart';
 export 'src/service/mixins/ag_update_mixin.dart';
 export 'src/state/ag_builder.dart';
 export 'src/widgets/ag_empty.dart';
-export 'src/widgets/ag_error.dart';
+export 'src/widgets/ag_error.dart' hide agErrorText;
 export 'src/widgets/ag_loading.dart';

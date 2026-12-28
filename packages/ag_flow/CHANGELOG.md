@@ -14,6 +14,26 @@
 - **`AgListView` without `padding` keeps clear of the system bars**, as
   `ListView` does; the last item no longer ends under the navigation bar.
   Pass `padding: EdgeInsets.zero` for the old edge-to-edge layout.
+- **`AgTransition.platform`**: the platform's own page transition, with
+  the edge swipe back on iOS and predictive back on Android.
+- **Fix: going from `/product/7` to `/product/8` kept product 7 on
+  screen** (`go` to the same route with another path parameter). Another
+  parameter is now another page, with its own controller.
+- **Fix: no network during a token refresh logged the user out.** When
+  `refreshToken()` throws a connection error, a timeout or a `5xx`, the
+  session is kept and the request fails with a connection error. `false`,
+  or any other error, still logs out.
+- **Fix: an upload could not be sent again** after a token refresh or a
+  retry ("FormData has already been finalized").
+- **Fix: `AgLoadMore` stopped at page 1 when that page was too short to
+  scroll**, as on a tablet or in a desktop window. The list now loads until
+  it fills the screen.
+- **Fix: logs showed `access_token`, `refresh_token` and secrets in the
+  query string.** Masked keys now match however they are written, and
+  apply to the query too.
+- The load-more error slot shows the plain message of an
+  `AgRepoException`, not its technical text.
+- A route's Controller is disposed before the Repo and Service it uses.
 - The guide shows bottom-bar tabs that stay alive, with go_router's own
   `StatefulShellRoute.indexedStack`.
 

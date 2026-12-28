@@ -488,6 +488,11 @@ GoRoute(
 `AgAuthGuard` is the ready-made "needs a session" guard — see
 [Authentication](#authentication).
 
+**Transitions.** `AppPages.defaultTransition` applies to every generated
+route. `AgTransition.platform` uses the platform's own: on iOS with the
+swipe back from the edge, on Android with predictive back. The others
+(`rightToLeft`, `fade`, `none`) look the same everywhere and have no swipe.
+
 **Persistent chrome** (a bottom bar, a rail) is a go_router `ShellRoute`.
 Wrap it in `AgShellScope` to give the shell a binding that lives exactly as
 long as the shell:
@@ -615,7 +620,8 @@ class AppAuth extends AgAuth {
   @override
   Future<bool> refreshToken() async {
     // Call the refresh endpoint (declared with `auth: false`), store the new
-    // token, return true. Return false (or throw) when it fails.
+    // token, return true. Return false when the server refuses it, and let
+    // a network error throw: the user then stays logged in.
   }
 
   @override
@@ -631,8 +637,10 @@ What the app gets:
   is never overwritten. Services and Repos never touch a token.
 - **A `401` refreshes once.** `refreshToken()` runs once for all requests
   that failed together, and each is sent again, once, with the new token.
-  When the refresh fails, the session ends (`logOut()`) and the requests
-  fail with their `401`.
+  When the server refuses the refresh, the session ends (`logOut()`) and
+  the requests fail with their `401`. When it can't be reached (no network,
+  a timeout, a `5xx`), the session is kept and the requests fail with a
+  connection error.
 - **Login state for the router.** `AgAuth` is a `Listenable` with a
   synchronous `isLoggedIn`. Call `restoreSession()` once at start-up,
   `logIn()` after storing a new token and `logOut()` to end the session.
@@ -846,7 +854,11 @@ are ready to move, stay on `ag_flow: ^0.5.0`.
 4. Remove `MaterialUiCompatibilityBridge`, unless another package needs it.
 5. An `AgListView` with no `padding` now keeps clear of the system bars.
    For the old layout, pass `padding: EdgeInsets.zero`.
-6. Using FVM? Delete the `ag` entry from `.mcp.json`, `.cursor/mcp.json`
+6. `AgTransition` has a new value, `platform`: add it to any `switch` over
+   the enum.
+7. If `refreshToken()` catches network errors and returns `false`, let them
+   throw instead, so a user who is offline stays logged in.
+8. Using FVM? Delete the `ag` entry from `.mcp.json`, `.cursor/mcp.json`
    and `.vscode/mcp.json`, then run `ag init`, which writes it back with
    `fvm dart run`.
 
