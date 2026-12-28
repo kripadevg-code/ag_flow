@@ -533,6 +533,30 @@ StatefulShellRoute.indexedStack(
 A tab that is kept alive does not reload by itself; call
 `controller.refresh()` when its data may have changed.
 
+`indexedStack` switches at once. **To fade between tabs**, use the plain
+`StatefulShellRoute` with the same `builder` and `branches`, and lay the tabs
+out yourself:
+
+```dart
+StatefulShellRoute(
+  navigatorContainerBuilder: (context, shell, tabs) => Stack(
+    children: [
+      for (final (index, tab) in tabs.indexed)
+        IgnorePointer(
+          ignoring: index != shell.currentIndex,
+          child: AnimatedOpacity(
+            opacity: index == shell.currentIndex ? 1 : 0,
+            duration: const Duration(milliseconds: 200),
+            child: TickerMode(enabled: index == shell.currentIndex, child: tab),
+          ),
+        ),
+    ],
+  ),
+  builder: ...,
+  branches: ...,
+)
+```
+
 ## 10. Networking
 
 Declare endpoints once, grouped by backend domain:
@@ -858,9 +882,8 @@ are ready to move, stay on `ag_flow: ^0.5.0`.
    the enum.
 7. If `refreshToken()` catches network errors and returns `false`, let them
    throw instead, so a user who is offline stays logged in.
-8. Using FVM? Delete the `ag` entry from `.mcp.json`, `.cursor/mcp.json`
-   and `.vscode/mcp.json`, then run `ag init`, which writes it back with
-   `fvm dart run`.
+8. Using FVM? Run `ag init` once: it switches its MCP entries to
+   `fvm dart run`, and brings back nothing you deleted.
 
 ## 16. Migrating from 0.3
 

@@ -574,48 +574,56 @@ void main() {
     },
   );
 
-  testWidgets('tabs in a StatefulShellRoute stay alive: each binds when first '
-      'opened, loads once, and is released with the shell', (tester) async {
-    final first = _TrackedController();
-    final second = _OtherTabController();
-    GoRoute tab(String path, AgBinding Function() binding, Widget child) => GoRoute(
-      path: path,
-      pageBuilder: (context, state) =>
-          AgRoutePage<void>(key: state.pageKey, binding: binding(), child: child),
-    );
-    final router = GoRouter(
-      initialLocation: '/first',
-      routes: [
-        StatefulShellRoute.indexedStack(
-          builder: (context, state, shell) => shell,
-          branches: [
-            StatefulShellBranch(
-              routes: [tab('/first', () => _Put(first), const _TrackedPage())],
+  for (final fade in [false, true]) {
+    testWidgets('tabs in a StatefulShellRoute stay alive: each binds when first '
+        'opened, loads once, and is released with the shell${fade ? ' (fading)' : ''}', (
+      tester,
+    ) async {
+      final first = _TrackedController();
+      final second = _OtherTabController();
+      GoRoute tab(String path, AgBinding Function() binding, Widget child) => GoRoute(
+        path: path,
+        pageBuilder: (context, state) =>
+            AgRoutePage<void>(key: state.pageKey, binding: binding(), child: child),
+      );
+      final branches = [
+        StatefulShellBranch(routes: [tab('/first', () => _Put(first), const _TrackedPage())]),
+        StatefulShellBranch(routes: [tab('/second', () => _Put(second), const _OtherTabPage())]),
+      ];
+      final router = GoRouter(
+        initialLocation: '/first',
+        routes: [
+          if (fade)
+            StatefulShellRoute(
+              builder: (context, state, shell) => shell,
+              navigatorContainerBuilder: _fadingTabs,
+              branches: branches,
+            )
+          else
+            StatefulShellRoute.indexedStack(
+              builder: (context, state, shell) => shell,
+              branches: branches,
             ),
-            StatefulShellBranch(
-              routes: [tab('/second', () => _Put(second), const _OtherTabPage())],
-            ),
-          ],
-        ),
-      ],
-    );
-    addTearDown(router.dispose);
-    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
-    await tester.pumpAndSettle();
-    expect(second.loads, 0);
-
-    for (final path in ['/second', '/first', '/second']) {
-      router.go(path);
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
       await tester.pumpAndSettle();
-    }
-    expect(find.text('second tab'), findsOneWidget);
-    expect(second.loads, 1);
-    expect(first.disposeCalls, 0);
+      expect(second.loads, 0);
 
-    await tester.pumpWidget(const SizedBox());
-    expect(first.disposeCalls, 1);
-    expect(AgLocator.find<_OtherTabController>, throwsStateError);
-  });
+      for (final path in ['/second', '/first', '/second']) {
+        router.go(path);
+        await tester.pumpAndSettle();
+      }
+      expect(find.text('second tab'), findsOneWidget);
+      expect(second.loads, 1);
+      expect(first.disposeCalls, 0);
+
+      await tester.pumpWidget(const SizedBox());
+      expect(first.disposeCalls, 1);
+      expect(AgLocator.find<_OtherTabController>, throwsStateError);
+    });
+  }
 
   GoRouter productRouter({AgTransition transition = AgTransition.rightToLeft}) {
     final router = GoRouter(
@@ -708,3 +716,18 @@ void main() {
     expect(order, ['controller', 'service']);
   });
 }
+
+/// The guide's recipe for tabs that fade.
+Widget _fadingTabs(BuildContext context, StatefulNavigationShell shell, List<Widget> tabs) => Stack(
+  children: [
+    for (final (index, tab) in tabs.indexed)
+      IgnorePointer(
+        ignoring: index != shell.currentIndex,
+        child: AnimatedOpacity(
+          opacity: index == shell.currentIndex ? 1 : 0,
+          duration: const Duration(milliseconds: 200),
+          child: TickerMode(enabled: index == shell.currentIndex, child: tab),
+        ),
+      ),
+  ],
+);

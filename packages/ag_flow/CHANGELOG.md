@@ -38,7 +38,7 @@
 - Tested on Flutter 3.50.4 as well as 3.47.
 - A route's Controller is disposed before the Repo and Service it uses.
 - The guide shows bottom-bar tabs that stay alive, with go_router's own
-  `StatefulShellRoute.indexedStack`.
+  `StatefulShellRoute.indexedStack`, and how to fade between them.
 
 ## 0.5.0
 
