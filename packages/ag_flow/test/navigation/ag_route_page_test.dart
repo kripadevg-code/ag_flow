@@ -62,6 +62,32 @@ class _TrackedPage extends AgBasePage<_TrackedController> {
   Widget buildSuccess(BuildContext context) => const Text('tracked');
 }
 
+class _Put<T extends AgBaseController<dynamic>> extends AgBinding {
+  _Put(this.controller);
+
+  final T controller;
+
+  @override
+  void dependencies() => put<T>(controller);
+}
+
+class _OtherTabController extends AgBaseController<String> with AgRetrieve<String> {
+  int loads = 0;
+
+  @override
+  Future<String> retrieve() async {
+    loads++;
+    return 'second tab';
+  }
+}
+
+class _OtherTabPage extends AgBasePage<_OtherTabController> {
+  const _OtherTabPage();
+
+  @override
+  Widget buildSuccess(BuildContext context) => const Text('second tab');
+}
+
 class _ProductController extends AgBaseController<String> with AgRetrieve<String> {
   _ProductController() : id = AgRouteData.pathParameters['id']!;
 
@@ -479,4 +505,47 @@ void main() {
       expect(_shellDisposals, 1);
     },
   );
+
+  testWidgets('tabs in a StatefulShellRoute stay alive: each binds when first '
+      'opened, loads once, and is released with the shell', (tester) async {
+    final first = _TrackedController();
+    final second = _OtherTabController();
+    GoRoute tab(String path, AgBinding Function() binding, Widget child) => GoRoute(
+      path: path,
+      pageBuilder: (context, state) =>
+          AgRoutePage<void>(key: state.pageKey, binding: binding(), child: child),
+    );
+    final router = GoRouter(
+      initialLocation: '/first',
+      routes: [
+        StatefulShellRoute.indexedStack(
+          builder: (context, state, shell) => shell,
+          branches: [
+            StatefulShellBranch(
+              routes: [tab('/first', () => _Put(first), const _TrackedPage())],
+            ),
+            StatefulShellBranch(
+              routes: [tab('/second', () => _Put(second), const _OtherTabPage())],
+            ),
+          ],
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpAndSettle();
+    expect(second.loads, 0);
+
+    for (final path in ['/second', '/first', '/second']) {
+      router.go(path);
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('second tab'), findsOneWidget);
+    expect(second.loads, 1);
+    expect(first.disposeCalls, 0);
+
+    await tester.pumpWidget(const SizedBox());
+    expect(first.disposeCalls, 1);
+    expect(AgLocator.find<_OtherTabController>, throwsStateError);
+  });
 }

@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.6.0
+
+- **Breaking: built on `material_ui`**, Flutter's standalone Material
+  package, instead of `package:flutter/material.dart` (deprecated in
+  Flutter 3.50). The app must use `material_ui` too: run
+  `flutter pub add material_ui`, then
+  `dart fix --apply --code=migrate_design_widgets`, and remove any
+  `MaterialUiCompatibilityBridge` that was there for ag_flow. The minimum
+  Flutter version is still 3.47. The guide has the full steps.
+- **`AgListView(header: ...)`**: a widget above the first item that
+  scrolls away with the list.
+- **`AgListView` without `padding` keeps clear of the system bars**, as
+  `ListView` does; the last item no longer ends under the navigation bar.
+  Pass `padding: EdgeInsets.zero` for the old edge-to-edge layout.
+- The guide shows bottom-bar tabs that stay alive, with go_router's own
+  `StatefulShellRoute.indexedStack`.
+
 ## 0.5.0
 
 - **`AgAuth` (opt-in):** pass `ApiProvider(auth: AppAuth())` and every
