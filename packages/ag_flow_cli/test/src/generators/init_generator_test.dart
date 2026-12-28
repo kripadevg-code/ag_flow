@@ -259,6 +259,20 @@ void main() {
       }
     });
 
+    test('CI uses the Flutter version .fvmrc names, and stable without one', () {
+      String workflow() => InitGenerator(
+        project: Project(appDir),
+      ).plan().singleWhere((o) => o.path.endsWith('ag.yaml')).content;
+      final fvmrc = File(p.join(appDir.path, '.fvmrc'));
+      const pin = 'channel: stable\n          flutter-version-file: .fvmrc\n';
+
+      expect(workflow(), isNot(contains('flutter-version-file')));
+      fvmrc.writeAsStringSync('{"flutter": "stable"}');
+      expect(workflow(), isNot(contains('flutter-version-file')));
+      fvmrc.writeAsStringSync('{"flutter": "3.50.4"}');
+      expect(workflow(), contains(pin));
+    });
+
     test('adds ag to an existing config and keeps every other key', () async {
       File(p.join(appDir.path, '.mcp.json')).writeAsStringSync(
         jsonEncode({

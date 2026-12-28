@@ -18,7 +18,8 @@
   `managed_device.dart`. A name that can't be a Dart class is rejected.
 - **`ag init` launches through FVM** when the project, or a folder above
   it, has an `.fvmrc`: the MCP configs use `fvm dart run`, and the git hook
-  does the same. An existing `ag` entry is left alone.
+  does the same. An existing `ag` entry is left alone. The CI workflow
+  installs the Flutter version the project's `.fvmrc` names.
 - `ag init`'s `AGENTS.md` has an **Auth** section: tokens live in the
   app's `AgAuth` (ag_flow 0.5.0), never in a Service; routes that need a
   session use `AgAuthGuard`.

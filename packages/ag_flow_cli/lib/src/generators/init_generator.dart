@@ -369,7 +369,7 @@ class InitGenerator {
       _planAtRoot('CLAUDE.md', _claudeSkeleton),
       _planAtRoot(
         p.join('.github', 'workflows', 'ag.yaml'),
-        _ciWorkflowSkeleton,
+        _ciWorkflow(),
       ),
       _planAtRoot(
         p.join('.githooks', 'pre-commit'),
@@ -378,6 +378,20 @@ class InitGenerator {
       ),
       for (final config in mcpClientConfigs) planMcpConfig(project.root, config),
     ];
+  }
+
+  /// The CI workflow, on the project's own Flutter version when an `.fvmrc`
+  /// in the project root names one. A channel name there (`stable`) isn't a
+  /// version `flutter-version-file` can look up, so that stays on `channel`.
+  String _ciWorkflow() {
+    final fvmrc = File(p.join(project.root.path, '.fvmrc'));
+    final pinned =
+        fvmrc.existsSync() && RegExp(r'"flutter"\s*:\s*"\d').hasMatch(fvmrc.readAsStringSync());
+    if (!pinned) return _ciWorkflowSkeleton;
+    return _ciWorkflowSkeleton.replaceFirst(
+      '          channel: stable\n',
+      '          channel: stable\n          flutter-version-file: .fvmrc\n',
+    );
   }
 
   /// Plans a file at the *project root* rather than under `lib/` — the
