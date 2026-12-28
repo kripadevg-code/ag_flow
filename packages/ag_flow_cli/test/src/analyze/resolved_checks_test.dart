@@ -1,3 +1,8 @@
+// Each test analyzes a real project against Flutter's own sources, which takes
+// longer than the default 30 seconds on a busy machine.
+@Timeout(Duration(minutes: 3))
+library;
+
 import 'dart:io';
 
 import 'package:ag_flow_cli/src/analyze/analyze_issue.dart';

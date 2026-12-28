@@ -296,6 +296,7 @@ base class AgMcpServer extends MCPServer with LoggingSupport, RootsTrackingSuppo
     if (!appRoutes.existsSync()) {
       return _error('${const ProjectNotInitializedException()} Call ag_init first.');
     }
+    final appPages = parseAppPages(project);
     final modules = <Map<String, Object?>>[];
     for (final route in parseRouteTable(appRoutes.readAsStringSync())) {
       // Same derivation as `ag analyze`: drop `:param` segments to get the
@@ -314,7 +315,7 @@ base class AgMcpServer extends MCPServer with LoggingSupport, RootsTrackingSuppo
         'module_path': modulePath.asString,
         'kind': !modulePath.isRoot
             ? 'detail'
-            : isSingleModule(project, moduleSpecIn(project, modulePath))
+            : isSingleModule(project, moduleSpecIn(project, modulePath, appPages: appPages))
             ? 'single'
             : 'collection',
         'route_name': route.name,

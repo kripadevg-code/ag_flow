@@ -23,9 +23,6 @@ import 'package:path/path.dart' as p;
 List<AnalyzeIssue> checkRouteWiring(Project project, List<RouteEntry> routes) {
   final issues = <AnalyzeIssue>[];
 
-  final appPagesFile = File(
-    p.join(project.libDir.path, 'core', 'routes', 'app_pages.dart'),
-  );
   final routeManagementFile = File(
     p.join(project.libDir.path, 'core', 'routes', 'route_management.dart'),
   );
@@ -33,12 +30,7 @@ List<AnalyzeIssue> checkRouteWiring(Project project, List<RouteEntry> routes) {
     p.join(project.libDir.path, 'core', 'arguments', 'arguments.dart'),
   );
 
-  final appPagesUnit = appPagesFile.existsSync()
-      ? parseString(
-          content: appPagesFile.readAsStringSync(),
-          throwIfDiagnostics: false,
-        ).unit
-      : null;
+  final appPagesUnit = parseAppPages(project);
   final routeManagementUnit = routeManagementFile.existsSync()
       ? parseString(
           content: routeManagementFile.readAsStringSync(),
@@ -80,7 +72,7 @@ List<AnalyzeIssue> checkRouteWiring(Project project, List<RouteEntry> routes) {
       continue;
     }
 
-    final spec = moduleSpecIn(project, modulePath);
+    final spec = moduleSpecIn(project, modulePath, appPages: appPagesUnit);
     final moduleRoot = project.moduleRootDir(modulePath.rootSegment);
 
     _checkLayerFile(
