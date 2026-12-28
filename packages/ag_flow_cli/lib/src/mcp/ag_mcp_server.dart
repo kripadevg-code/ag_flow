@@ -7,15 +7,14 @@ import 'package:ag_flow_cli/src/analyze/project_analyzer.dart';
 import 'package:ag_flow_cli/src/analyze/route_table.dart';
 import 'package:ag_flow_cli/src/generators/aggregator_updater.dart';
 import 'package:ag_flow_cli/src/generators/app_routes_updater.dart';
+import 'package:ag_flow_cli/src/generators/existing_module.dart';
 import 'package:ag_flow_cli/src/generators/init_generator.dart';
 import 'package:ag_flow_cli/src/generators/module_generator.dart';
 import 'package:ag_flow_cli/src/generators/module_options.dart';
 import 'package:ag_flow_cli/src/io/executor.dart';
 import 'package:ag_flow_cli/src/io/file_op.dart';
 import 'package:ag_flow_cli/src/io/project.dart';
-import 'package:ag_flow_cli/src/naming/case_convert.dart';
 import 'package:ag_flow_cli/src/naming/module_path.dart';
-import 'package:ag_flow_cli/src/naming/pluralizer.dart';
 import 'package:ag_flow_cli/src/version.dart';
 import 'package:dart_mcp/server.dart';
 import 'package:mason_logger/mason_logger.dart';
@@ -111,7 +110,7 @@ base class AgMcpServer extends MCPServer with LoggingSupport, RootsTrackingSuppo
         items: Schema.object(
           properties: {
             'module_path': Schema.string(),
-            'kind': Schema.string(enumValues: ['collection', 'detail']),
+            'kind': Schema.string(enumValues: ['collection', 'single', 'detail']),
             'route_name': Schema.string(),
             'route_path': Schema.string(),
             'model': Schema.string(description: 'Absent when the module is untyped.'),
@@ -180,6 +179,11 @@ base class AgMcpServer extends MCPServer with LoggingSupport, RootsTrackingSuppo
         'plural': Schema.string(
           description: 'Override the pluralized prefix of a root module, e.g. "companies".',
         ),
+        'single': Schema.bool(
+          description:
+              'A root module that shows one record instead of a list '
+              '(a profile, settings, a dashboard). Names stay singular.',
+        ),
         'dry_run': _dryRun,
       },
       required: ['module_path'],
@@ -227,9 +231,14 @@ base class AgMcpServer extends MCPServer with LoggingSupport, RootsTrackingSuppo
     try {
       modulePath = ModulePath.parse(args['module_path']! as String);
       final plural = args['plural'] as String?;
+      final single = _flag(request, 'single');
+      if (single && plural != null) {
+        return _error('Pass single or plural, not both: a single module is never pluralized.');
+      }
       final generator = ModuleGenerator(
         project: project,
-        pluralizer: plural == null ? defaultPluralizer : (_) => pascalCase(plural),
+        pluralizer: parsePlural(plural),
+        single: single,
         methods: parseMethods(args['methods'] as String?),
         model: resolveModel(
           modulePath,
@@ -303,7 +312,11 @@ base class AgMcpServer extends MCPServer with LoggingSupport, RootsTrackingSuppo
       }
       modules.add({
         'module_path': modulePath.asString,
-        'kind': modulePath.isRoot ? 'collection' : 'detail',
+        'kind': !modulePath.isRoot
+            ? 'detail'
+            : isSingleModule(project, moduleSpecIn(project, modulePath))
+            ? 'single'
+            : 'collection',
         'route_name': route.name,
         'route_path': route.path,
         if (existingModel(modulePath.rootSegment, project) case final model?)

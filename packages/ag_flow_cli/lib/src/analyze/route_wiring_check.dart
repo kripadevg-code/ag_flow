@@ -3,9 +3,9 @@ import 'dart:io';
 import 'package:ag_flow_cli/src/analyze/analyze_issue.dart';
 import 'package:ag_flow_cli/src/analyze/route_table.dart';
 import 'package:ag_flow_cli/src/generators/app_pages_updater.dart';
+import 'package:ag_flow_cli/src/generators/existing_module.dart';
 import 'package:ag_flow_cli/src/io/project.dart';
 import 'package:ag_flow_cli/src/naming/module_path.dart';
-import 'package:ag_flow_cli/src/naming/module_spec.dart';
 import 'package:analyzer/dart/analysis/utilities.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:path/path.dart' as p;
@@ -18,11 +18,8 @@ import 'package:path/path.dart' as p;
 /// missing route wiring).
 ///
 /// Re-derives each module's expected file/class names from its route path
-/// via [ModuleSpec.from] using the *default* pluralizer — a module
-/// originally generated with a custom `--plural=` override may produce
-/// false "missing layer file" positives here, since that override isn't
-/// recorded anywhere `ag analyze` can read it back from. This is a known
-/// v1 limitation, not a bug.
+/// via [moduleSpecIn], which reads a root module's own prefix back from its
+/// route's binding — so `--plural` and `--single` modules check correctly.
 List<AnalyzeIssue> checkRouteWiring(Project project, List<RouteEntry> routes) {
   final issues = <AnalyzeIssue>[];
 
@@ -83,7 +80,7 @@ List<AnalyzeIssue> checkRouteWiring(Project project, List<RouteEntry> routes) {
       continue;
     }
 
-    final spec = ModuleSpec.from(modulePath);
+    final spec = moduleSpecIn(project, modulePath);
     final moduleRoot = project.moduleRootDir(modulePath.rootSegment);
 
     _checkLayerFile(

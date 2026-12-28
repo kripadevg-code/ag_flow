@@ -208,4 +208,21 @@ void main() {
     expect(result.isError, isNot(true));
     expect(File(p.join(appDir.path, 'AGENTS.md')).existsSync(), isTrue);
   }, timeout: const Timeout(Duration(minutes: 2)));
+
+  test('single generates a one-record module and lists it as such', () async {
+    await call('ag_init');
+    final result = await call('ag_generate_module', {'module_path': 'profile', 'single': true});
+    expect(result.isError, isNot(true));
+
+    final listed = await call('ag_list_modules');
+    final modules = (listed.structuredContent!['modules']! as List).cast<Map<String, Object?>>();
+    expect(modules.single['kind'], 'single');
+
+    final both = await call('ag_generate_module', {
+      'module_path': 'settings',
+      'single': true,
+      'plural': 'settings',
+    });
+    expect(both.isError, isTrue);
+  });
 }

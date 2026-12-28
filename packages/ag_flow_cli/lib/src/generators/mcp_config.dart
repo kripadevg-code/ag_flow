@@ -18,6 +18,22 @@ const Map<String, Object> _launch = {
   'args': ['run', 'ag_flow_cli:ag', 'mcp'],
 };
 
+/// The same launch for a project that pins its SDK with FVM: the `dart` on
+/// PATH may be another version, which `dart run` refuses to resolve with.
+const Map<String, Object> _fvmLaunch = {
+  'command': 'fvm',
+  'args': ['dart', 'run', 'ag_flow_cli:ag', 'mcp'],
+};
+
+/// Whether [root] pins its SDK with FVM — in its own `.fvmrc`, or in a
+/// parent folder's (a monorepo), which is where `fvm` itself looks.
+bool usesFvm(Directory root) {
+  for (var dir = root.absolute; ; dir = dir.parent) {
+    if (File(p.join(dir.path, '.fvmrc')).existsSync()) return true;
+    if (dir.path == dir.parent.path) return false;
+  }
+}
+
 /// One coding agent's project-level MCP config file.
 class McpClientConfig {
   const McpClientConfig(this.relativePath, this.serversKey, this.entry);
@@ -28,7 +44,7 @@ class McpClientConfig {
   /// The top-level key the client lists its servers under.
   final String serversKey;
 
-  /// The `ag` server entry in this client's format.
+  /// The `ag` server entry in this client's format, for `dart` on PATH.
   final Map<String, Object> entry;
 }
 
@@ -51,13 +67,14 @@ final mcpClientConfigs = [
 /// already has one, or when it is not plain JSON (VS Code allows
 /// comments, which re-encoding would drop).
 FileOp planMcpConfig(Directory root, McpClientConfig config) {
+  final entry = {...config.entry, if (usesFvm(root)) ..._fvmLaunch};
   final path = p.join(root.path, config.relativePath);
   final file = File(path);
   if (!file.existsSync()) {
     return FileOp.create(
       path: path,
       content: _encode({
-        config.serversKey: {mcpServerName: config.entry},
+        config.serversKey: {mcpServerName: entry},
       }),
     );
   }
@@ -78,7 +95,7 @@ FileOp planMcpConfig(Directory root, McpClientConfig config) {
     path: path,
     content: _encode({
       ...decoded,
-      config.serversKey: {...servers, mcpServerName: config.entry},
+      config.serversKey: {...servers, mcpServerName: entry},
     }),
   );
 }

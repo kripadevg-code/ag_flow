@@ -2,16 +2,17 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:ag_flow_cli/src/generators/aggregator_updater.dart';
+import 'package:ag_flow_cli/src/generators/existing_module.dart';
 import 'package:ag_flow_cli/src/generators/import_utils.dart';
 import 'package:ag_flow_cli/src/generators/model_generator.dart';
 import 'package:ag_flow_cli/src/io/file_op.dart';
 import 'package:ag_flow_cli/src/io/project.dart';
 import 'package:ag_flow_cli/src/naming/model_spec.dart';
 import 'package:ag_flow_cli/src/naming/module_path.dart';
-import 'package:ag_flow_cli/src/naming/module_spec.dart';
 import 'package:ag_flow_cli/src/naming/pluralizer.dart';
 import 'package:ag_flow_cli/src/templates/generated/collection_module_bundle.dart';
 import 'package:ag_flow_cli/src/templates/generated/detail_module_bundle.dart';
+import 'package:ag_flow_cli/src/templates/generated/single_module_bundle.dart';
 import 'package:dart_style/dart_style.dart';
 import 'package:mason/mason.dart';
 import 'package:path/path.dart' as p;
@@ -56,6 +57,7 @@ class ModuleGenerator {
     this.methods = generatableMethods,
     this.model,
     this.paginate = false,
+    this.single = false,
     this.withTests = true,
   });
 
@@ -89,6 +91,12 @@ class ModuleGenerator {
   /// for detail modules.
   final bool paginate;
 
+  /// Whether a root module shows one record (a profile, settings, a
+  /// dashboard) instead of a list: singular names, `AgRetrieve`, no id in
+  /// the route, and only `update` from [methods]. An existing module keeps
+  /// the kind it was generated with.
+  final bool single;
+
   /// Whether to write the module's starter test under
   /// `test/modules/<root>/`. On by default; `--no-test` turns it off for
   /// an app that keeps its tests elsewhere or doesn't depend on
@@ -101,11 +109,18 @@ class ModuleGenerator {
 
   /// Plans the file operations for generating [modulePath], without
   /// writing anything. Throws [ParentModuleNotFoundException] if this is
-  /// a non-root module whose parent hasn't been generated yet.
+  /// a non-root module whose parent hasn't been generated yet, and a
+  /// [FormatException] for [single] on a child module, which always shows
+  /// one record already.
   Future<List<FileOp>> plan(ModulePath modulePath) async {
     final parent = modulePath.parent;
+    if (single && parent != null) {
+      throw FormatException(
+        '--single is for root modules; "${modulePath.asString}" already shows one record.',
+      );
+    }
     if (parent != null) {
-      final parentSpec = ModuleSpec.from(parent, pluralizer: pluralizer);
+      final parentSpec = moduleSpecIn(project, parent, pluralizer: pluralizer);
       final parentControllerPath = p.join(
         project.moduleRootDir(parent.rootSegment),
         'controllers',
@@ -116,8 +131,17 @@ class ModuleGenerator {
       }
     }
 
-    final spec = ModuleSpec.from(modulePath, pluralizer: pluralizer);
-    final bundle = spec.isDetail ? detailModuleBundle : collectionModuleBundle;
+    final spec = moduleSpecIn(
+      project,
+      modulePath,
+      pluralizer: single ? (word) => word : pluralizer,
+    );
+    final isSingle = single || isSingleModule(project, spec);
+    final bundle = spec.isDetail
+        ? detailModuleBundle
+        : isSingle
+        ? singleModuleBundle
+        : collectionModuleBundle;
     final generator = await MasonGenerator.fromBundle(bundle);
 
     final model = this.model;
@@ -144,7 +168,8 @@ class ModuleGenerator {
       // generated method uses would hand the developer dead code.
       'needs_resource_endpoint':
           spec.isDetail || methods.contains('update') || methods.contains('destroy'),
-      'needs_to_json': methods.contains('update') || (!spec.isDetail && methods.contains('create')),
+      'needs_to_json':
+          methods.contains('update') || (!spec.isDetail && !isSingle && methods.contains('create')),
     };
 
     final target = _RecordingGeneratorTarget();

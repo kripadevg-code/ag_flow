@@ -55,6 +55,13 @@ jobs:
           ag g m order --from-json=order.json --methods=create
           ag g m order/details --methods=destroy
 
+      - name: ag g m profile (one record) + company (custom plural) with a child
+        working-directory: /tmp/generator_smoke_app
+        run: |
+          ag g m profile --single --model=UserProfile
+          ag g m company --plural=company
+          ag g m company/details
+
       - name: ag analyze (freshly generated — expect zero issues)
         working-directory: /tmp/generator_smoke_app
         run: ag analyze
@@ -78,6 +85,8 @@ jobs:
           ag init
           ag g m product
           ag g m product/details
+          ag g m profile
+          ag g m company
 
       - name: Byte-diff the aggregator files — re-running must be a pure no-op
         working-directory: /tmp/generator_smoke_app

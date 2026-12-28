@@ -363,4 +363,74 @@ void main() {
       );
     });
   });
+
+  Set<String> filesOf(String module) => {
+    for (final file in Directory(
+      p.join(appDir.path, 'lib', 'modules', module),
+    ).listSync(recursive: true).whereType<File>())
+      p.basename(file.path),
+  };
+
+  // The name chosen once, by --plural or --single, is the module's name for
+  // every later command: analyze, a child module, a run without the flag.
+  for (final flag in ['--plural=support', '--single']) {
+    test('a module made with $flag keeps its name in later commands', () async {
+      expect(await run(['init']), 0);
+      expect(await run(['g', 'm', 'support', flag]), 0);
+      expect(filesOf('support'), contains('support_controller.dart'));
+      expect(await run(['analyze']), 0);
+
+      final before = filesOf('support');
+      expect(await run(['g', 'm', 'support']), 0);
+      expect(filesOf('support'), before, reason: 're-running adds nothing');
+
+      expect(await run(['g', 'm', 'support/details']), 0);
+      expect(await run(['analyze']), 0);
+    });
+  }
+
+  test('a moved GoRoute with nested routes still gives the parent name', () async {
+    expect(await run(['init']), 0);
+    expect(await run(['g', 'm', 'support', '--plural=support']), 0);
+    expect(await run(['g', 'm', 'support/details']), 0);
+    final appPages = File(p.join(appDir.path, 'lib', 'core', 'routes', 'app_pages.dart'));
+    final source = appPages.readAsStringSync();
+    // The child listed first, inside the parent's own `routes:`.
+    final start = source.indexOf('GoRoute(', source.indexOf('pages = ['));
+    final childStart = source.indexOf('GoRoute(', start + 1);
+    final end = source.lastIndexOf('];');
+    appPages.writeAsStringSync(
+      '${source.substring(0, start)}'
+      'GoRoute(routes: [${source.substring(childStart, end)}], '
+      '${source.substring(start + 'GoRoute('.length, childStart)}'
+      '${source.substring(end)}',
+    );
+    expect(await run(['analyze']), 0);
+  });
+
+  test('--model keeps the casing it is given', () async {
+    expect(await run(['init']), 0);
+    expect(await run(['g', 'm', 'device', '--model=ManagedDevice']), 0);
+    expect(filesOf('device'), contains('managed_device.dart'));
+    expect(
+      File(
+        p.join(appDir.path, 'lib', 'modules', 'device', 'services', 'devices_service.dart'),
+      ).readAsStringSync(),
+      contains('AgListMixin<ManagedDevice>'),
+    );
+
+    expect(await run(['g', 'm', 'asset', '--model=managed_asset']), 0);
+    expect(filesOf('asset'), contains('managed_asset.dart'));
+    expect(await run(['g', 'm', 'user', '--model=not-a-class']), ExitCode.usage.code);
+  });
+
+  test('--single rejects what it cannot mean', () async {
+    expect(await run(['init']), 0);
+    expect(await run(['g', 'm', 'product']), 0);
+    expect(await run(['g', 'm', 'product/details', '--single']), ExitCode.usage.code);
+    await expectLater(
+      run(['g', 'm', 'profile', '--single', '--plural=profiles']),
+      throwsA(isA<UsageException>()),
+    );
+  });
 }

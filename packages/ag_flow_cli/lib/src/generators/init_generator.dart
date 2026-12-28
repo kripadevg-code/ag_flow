@@ -116,6 +116,7 @@ enforces it and CI fails on any violation.
 ag g m <path>                            # collection module
 ag g m <path> --from-json=sample.json    # ... typed from a real API response
 ag g m <path> --paginate                 # ... whose list pages (AgLoadMore)
+ag g m <path> --single                   # ... that shows one record (profile, settings)
 ag g m <parent>/<child>                  # detail module
 ag analyze                               # verify the project still conforms
 ```
@@ -296,7 +297,13 @@ const _preCommitHookSkeleton = r'''
 # Skip a single commit if you genuinely need to: git commit --no-verify
 set -e
 
-if ! command -v dart >/dev/null 2>&1; then
+# A project that pins its SDK with FVM must run on that SDK.
+DART="dart"
+if [ -f .fvmrc ] && command -v fvm >/dev/null 2>&1; then
+  DART="fvm dart"
+fi
+
+if ! command -v ${DART%% *} >/dev/null 2>&1; then
   echo "AG: dart not on PATH - skipping architecture check."
   exit 0
 fi
@@ -305,8 +312,8 @@ fi
 # version-matched to this project, whereas a global `ag` may be a
 # different version - or, since the name is short, a different tool
 # entirely.
-if dart run ag_flow_cli:ag --version >/dev/null 2>&1; then
-  AG_CMD="dart run ag_flow_cli:ag"
+if $DART run ag_flow_cli:ag --version >/dev/null 2>&1; then
+  AG_CMD="$DART run ag_flow_cli:ag"
 elif command -v ag >/dev/null 2>&1; then
   AG_CMD="ag"
 else

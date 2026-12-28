@@ -242,6 +242,23 @@ void main() {
       });
     });
 
+    test('launches through fvm when the project, or a folder above it, pins its SDK', () async {
+      File(p.join(appDir.path, '.fvmrc')).writeAsStringSync('{"flutter": "3.50.4"}');
+      final nested = Directory(p.join(appDir.path, 'apps', 'mdm'))..createSync(recursive: true);
+
+      for (final root in [appDir, nested]) {
+        for (final config in mcpClientConfigs) {
+          final json = jsonDecode(planMcpConfig(root, config).content) as Map<String, Object?>;
+          final entry = (json[config.serversKey]! as Map<String, Object?>)['ag'];
+          expect(entry, {
+            ...config.entry,
+            'command': 'fvm',
+            'args': ['dart', 'run', 'ag_flow_cli:ag', 'mcp'],
+          });
+        }
+      }
+    });
+
     test('adds ag to an existing config and keeps every other key', () async {
       File(p.join(appDir.path, '.mcp.json')).writeAsStringSync(
         jsonEncode({
