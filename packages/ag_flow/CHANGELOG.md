@@ -1,5 +1,45 @@
 # Changelog
 
+## 0.6.0
+
+- **Breaking: built on `material_ui`**, Flutter's standalone Material
+  package, instead of `package:flutter/material.dart` (deprecated in
+  Flutter 3.50). The app must use `material_ui` too: run
+  `flutter pub add material_ui`, then
+  `dart fix --apply --code=migrate_design_widgets`, and remove any
+  `MaterialUiCompatibilityBridge` that was there for ag_flow. The minimum
+  Flutter version is still 3.47. The guide has the full steps.
+- **`AgListView(header: ...)`**: a widget above the first item that
+  scrolls away with the list.
+- **`AgListView` without `padding` keeps clear of the system bars**, as
+  `ListView` does; the last item no longer ends under the navigation bar.
+  Pass `padding: EdgeInsets.zero` for the old edge-to-edge layout.
+- **`AgTransition.platform`**: the platform's own page transition, with
+  the edge swipe back on iOS and predictive back on Android.
+- **Fix: going from `/product/7` to `/product/8` kept product 7 on
+  screen** (`go` to the same route with another path parameter). Another
+  parameter is now another page, with its own controller.
+- **Fix: no network during a token refresh logged the user out.** When
+  `refreshToken()` throws a connection error, a timeout or a `5xx`, the
+  session is kept and the request fails with a connection error. `false`,
+  or any other error, still logs out.
+- **Fix: an upload could not be sent again** after a token refresh or a
+  retry ("FormData has already been finalized").
+- **Fix: `AgLoadMore` stopped at page 1 when that page was too short to
+  scroll**, as on a tablet or in a desktop window. The list now loads until
+  it fills the screen.
+- **Fix: logs showed `access_token`, `refresh_token` and secrets in the
+  query string.** Masked keys now match however they are written, and
+  apply to the query too.
+- The load-more error slot shows the plain message of an
+  `AgRepoException`, not its technical text.
+- The three showcase apps are redesigned as complete apps, with
+  screenshots: a task planner, a shop and a magazine.
+- Tested on Flutter 3.50.4 as well as 3.47.
+- A route's Controller is disposed before the Repo and Service it uses.
+- The guide shows bottom-bar tabs that stay alive, with go_router's own
+  `StatefulShellRoute.indexedStack`, and how to fade between them.
+
 ## 0.5.0
 
 - **`AgAuth` (opt-in):** pass `ApiProvider(auth: AppAuth())` and every

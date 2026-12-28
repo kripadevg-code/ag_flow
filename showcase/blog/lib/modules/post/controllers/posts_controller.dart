@@ -13,7 +13,7 @@ class PostsController extends AgBaseController<List<Post>> with AgLoadMore<Post>
   @override
   bool isLastPage(List<Post> items) => _repo.isLastPage(items);
 
-  /// jsonplaceholder never persists writes, so a `refresh()` would not show
+  /// dummyjson never persists writes, so a `refresh()` would not show
   /// the change — the shown list is updated in place instead.
   Future<void> create(Post item) async {
     final created = await _repo.create(item);

@@ -20,11 +20,20 @@ bool hasGoRouteFor(CompilationUnit unit, String routeConstant) {
   return finder.found;
 }
 
+/// The binding class the `GoRoute` for `AppRoutes.<routeConstant>` creates
+/// (`ProductsBinding`), or null when the route is missing or has none.
+String? bindingClassFor(CompilationUnit unit, String routeConstant) {
+  final finder = _GoRouteFinder('AppRoutes.$routeConstant');
+  unit.accept(finder);
+  return finder.bindingClass;
+}
+
 class _GoRouteFinder extends RecursiveAstVisitor<void> {
   _GoRouteFinder(this.pathExpression);
 
   final String pathExpression;
   bool found = false;
+  String? bindingClass;
 
   // A bare `GoRoute(...)` call — no `const`/`new` — parses syntactically
   // as a MethodInvocation, not an InstanceCreationExpression: `parseString`
@@ -53,7 +62,30 @@ class _GoRouteFinder extends RecursiveAstVisitor<void> {
       (arg) => arg.name.lexeme == 'path' && arg.argumentExpression.toSource() == pathExpression,
     )) {
       found = true;
+      // Only this route's own page: `routes:` holds other routes' bindings.
+      for (final arg in arguments.arguments.whereType<NamedArgument>()) {
+        if (arg.name.lexeme != 'pageBuilder') continue;
+        final binding = _BindingFinder();
+        arg.accept(binding);
+        bindingClass ??= binding.className;
+      }
     }
+  }
+}
+
+class _BindingFinder extends RecursiveAstVisitor<void> {
+  String? className;
+
+  @override
+  void visitNamedArgument(NamedArgument node) {
+    if (node.name.lexeme == 'binding') {
+      className ??= switch (node.argumentExpression) {
+        MethodInvocation(target: null, :final methodName) => methodName.name,
+        InstanceCreationExpression(:final constructorName) => constructorName.type.name.lexeme,
+        _ => null,
+      };
+    }
+    super.visitNamedArgument(node);
   }
 }
 

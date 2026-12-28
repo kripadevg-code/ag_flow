@@ -242,6 +242,37 @@ void main() {
       });
     });
 
+    test('launches through fvm when the project, or a folder above it, pins its SDK', () async {
+      File(p.join(appDir.path, '.fvmrc')).writeAsStringSync('{"flutter": "3.50.4"}');
+      final nested = Directory(p.join(appDir.path, 'apps', 'mdm'))..createSync(recursive: true);
+
+      for (final root in [appDir, nested]) {
+        for (final config in mcpClientConfigs) {
+          final json = jsonDecode(planMcpConfig(root, config).content) as Map<String, Object?>;
+          final entry = (json[config.serversKey]! as Map<String, Object?>)['ag'];
+          expect(entry, {
+            ...config.entry,
+            'command': 'fvm',
+            'args': ['dart', 'run', 'ag_flow_cli:ag', 'mcp'],
+          });
+        }
+      }
+    });
+
+    test('CI uses the Flutter version .fvmrc names, and stable without one', () {
+      String workflow() => InitGenerator(
+        project: Project(appDir),
+      ).plan().singleWhere((o) => o.path.endsWith('ag.yaml')).content;
+      final fvmrc = File(p.join(appDir.path, '.fvmrc'));
+      const pin = 'channel: stable\n          flutter-version-file: .fvmrc\n';
+
+      expect(workflow(), isNot(contains('flutter-version-file')));
+      fvmrc.writeAsStringSync('{"flutter": "stable"}');
+      expect(workflow(), isNot(contains('flutter-version-file')));
+      fvmrc.writeAsStringSync('{"flutter": "3.50.4"}');
+      expect(workflow(), contains(pin));
+    });
+
     test('adds ag to an existing config and keeps every other key', () async {
       File(p.join(appDir.path, '.mcp.json')).writeAsStringSync(
         jsonEncode({
@@ -264,6 +295,33 @@ void main() {
         },
         'extra': true,
       });
+    });
+
+    test('a later run keeps deleted files deleted, and updates its own old entry', () async {
+      await init();
+      for (final deleted in ['.github', '.githooks', '.cursor', '.vscode']) {
+        Directory(p.join(appDir.path, deleted)).deleteSync(recursive: true);
+      }
+      File(p.join(appDir.path, '.fvmrc')).writeAsStringSync('{"flutter": "3.50.4"}');
+
+      final generator = InitGenerator(project: Project(appDir));
+      expect(generator.leftOut, hasLength(4));
+      await init();
+      expect(Directory(p.join(appDir.path, '.github')).existsSync(), isFalse);
+      expect(Directory(p.join(appDir.path, '.cursor')).existsSync(), isFalse);
+      expect(read('.mcp.json'), {
+        'mcpServers': {
+          'ag': {
+            'command': 'fvm',
+            'args': ['dart', 'run', 'ag_flow_cli:ag', 'mcp'],
+          },
+        },
+      });
+      expect(generator.plan().where((op) => op.kind != FileOpKind.skipExisting), isEmpty);
+
+      final all = InitGenerator(project: Project(appDir), all: true);
+      expect(all.leftOut, isEmpty);
+      expect(all.plan().where((op) => op.kind == FileOpKind.create), hasLength(4));
     });
 
     test('leaves a config alone when it already has ag or is not plain JSON', () {

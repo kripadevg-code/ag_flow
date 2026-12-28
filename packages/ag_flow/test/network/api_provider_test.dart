@@ -304,4 +304,32 @@ void main() {
       },
     );
   });
+
+  test('the log masks a secret however its key is written, in query and body', () async {
+    final lines = <String>[];
+    final api = DioApiProvider(
+      baseUrl: 'https://api.test',
+      logOptions: AgLogOptions(logRequestBody: true, logger: lines.add),
+    );
+    api.debugDio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) => handler.resolve(
+          Response(requestOptions: options, statusCode: 200),
+          true,
+        ),
+      ),
+    );
+
+    await api.send<Object?>(
+      AgRequest(
+        endpoint: const AgEndpoint('/login', methods: {AgHttpMethod.post}),
+        queryParams: {'access_token': 'hidden1', 'q': 'shoes'},
+        body: {'refresh-token': 'hidden2', 'refreshToken': 'hidden3', 'name': 'Asha'},
+      ),
+    );
+
+    final log = lines.join();
+    expect(log, isNot(contains('hidden')));
+    expect(log, allOf(contains('access_token=***'), contains('q=shoes'), contains('Asha')));
+  });
 }

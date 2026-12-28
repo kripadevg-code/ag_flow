@@ -34,6 +34,13 @@ Future<void> main() async {
     keepOnly: (path) => path.contains('details'),
     logger: logger,
   );
+  await _regen(
+    goldensDir: goldensDir,
+    goldenName: 'single_module',
+    modules: [ModulePath.parse('profile')],
+    single: true,
+    logger: logger,
+  );
   stdout.writeln('Goldens regenerated from real generator output.');
 }
 
@@ -43,6 +50,7 @@ Future<void> _regen({
   required List<ModulePath> modules,
   required Logger logger,
   bool Function(String relativePath)? keepOnly,
+  bool single = false,
 }) async {
   final appDir = Directory.systemTemp.createTempSync('ag_golden_');
   File(p.join(appDir.path, 'pubspec.yaml'))
@@ -58,20 +66,22 @@ Future<void> _regen({
     logger: logger,
   ).execute(InitGenerator(project: project).plan());
   for (final module in modules) {
-    final ops = await ModuleGenerator(project: project).plan(module);
+    final ops = await ModuleGenerator(project: project, single: single).plan(module);
     await Executor(dryRun: false, logger: logger).execute(ops);
   }
 
-  final target = Directory(p.join(goldensDir.path, goldenName, 'lib'));
-  if (target.existsSync()) target.deleteSync(recursive: true);
+  for (final top in ['lib', 'test']) {
+    final target = Directory(p.join(goldensDir.path, goldenName, top));
+    if (target.existsSync()) target.deleteSync(recursive: true);
 
-  final libDir = Directory(p.join(appDir.path, 'lib'));
-  for (final entity in libDir.listSync(recursive: true).whereType<File>()) {
-    final relative = p.relative(entity.path, from: libDir.path);
-    if (relative.startsWith('core')) continue;
-    if (keepOnly != null && !keepOnly(relative)) continue;
-    final destination = File(p.join(target.path, relative))..createSync(recursive: true);
-    entity.copySync(destination.path);
+    final source = Directory(p.join(appDir.path, top));
+    for (final entity in source.listSync(recursive: true).whereType<File>()) {
+      final relative = p.relative(entity.path, from: source.path);
+      if (relative.startsWith('core')) continue;
+      if (keepOnly != null && !keepOnly(relative)) continue;
+      final destination = File(p.join(target.path, relative))..createSync(recursive: true);
+      entity.copySync(destination.path);
+    }
   }
   appDir.deleteSync(recursive: true);
 }

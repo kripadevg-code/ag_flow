@@ -116,6 +116,7 @@ enforces it and CI fails on any violation.
 ag g m <path>                            # collection module
 ag g m <path> --from-json=sample.json    # ... typed from a real API response
 ag g m <path> --paginate                 # ... whose list pages (AgLoadMore)
+ag g m <path> --single                   # ... that shows one record (profile, settings)
 ag g m <parent>/<child>                  # detail module
 ag analyze                               # verify the project still conforms
 ```
@@ -296,7 +297,13 @@ const _preCommitHookSkeleton = r'''
 # Skip a single commit if you genuinely need to: git commit --no-verify
 set -e
 
-if ! command -v dart >/dev/null 2>&1; then
+# A project that pins its SDK with FVM must run on that SDK.
+DART="dart"
+if [ -f .fvmrc ] && command -v fvm >/dev/null 2>&1; then
+  DART="fvm dart"
+fi
+
+if ! command -v ${DART%% *} >/dev/null 2>&1; then
   echo "AG: dart not on PATH - skipping architecture check."
   exit 0
 fi
@@ -305,8 +312,8 @@ fi
 # version-matched to this project, whereas a global `ag` may be a
 # different version - or, since the name is short, a different tool
 # entirely.
-if dart run ag_flow_cli:ag --version >/dev/null 2>&1; then
-  AG_CMD="dart run ag_flow_cli:ag"
+if $DART run ag_flow_cli:ag --version >/dev/null 2>&1; then
+  AG_CMD="$DART run ag_flow_cli:ag"
 elif command -v ag >/dev/null 2>&1; then
   AG_CMD="ag"
 else
@@ -328,9 +335,25 @@ fi
 ''';
 
 class InitGenerator {
-  const InitGenerator({required this.project});
+  const InitGenerator({required this.project, this.all = false});
 
   final Project project;
+
+  /// Whether to also create the files listed in [leftOut].
+  final bool all;
+
+  /// A project is set up once. After that, a missing workflow, hook or
+  /// editor config is one the team deleted, so [plan] doesn't bring it back.
+  bool get _isInitialized =>
+      File(p.join(project.libDir.path, 'core', 'routes', 'app_routes.dart')).existsSync();
+
+  /// The files [plan] would only create with [all]: those missing from a
+  /// project that is already set up. Relative to the project root.
+  List<String> get leftOut => [
+    if (_isInitialized && !all)
+      for (final op in _planTools())
+        if (op.kind == FileOpKind.create) p.relative(op.path, from: project.root.path),
+  ];
 
   static final _formatter = DartFormatter(
     languageVersion: DartFormatter.latestLanguageVersion,
@@ -358,11 +381,20 @@ class InitGenerator {
         p.join('core', 'bindings', 'initial_binding.dart'),
         _initialBindingSkeleton,
       ),
+      for (final op in _planTools())
+        if (all || !_isInitialized || op.kind != FileOpKind.create) op,
+    ];
+  }
+
+  /// The files around the code: the standard, CI, the git hook and the MCP
+  /// configs.
+  List<FileOp> _planTools() {
+    return [
       _planAtRoot('AGENTS.md', agentsStandard),
       _planAtRoot('CLAUDE.md', _claudeSkeleton),
       _planAtRoot(
         p.join('.github', 'workflows', 'ag.yaml'),
-        _ciWorkflowSkeleton,
+        _ciWorkflow(),
       ),
       _planAtRoot(
         p.join('.githooks', 'pre-commit'),
@@ -371,6 +403,20 @@ class InitGenerator {
       ),
       for (final config in mcpClientConfigs) planMcpConfig(project.root, config),
     ];
+  }
+
+  /// The CI workflow, on the project's own Flutter version when an `.fvmrc`
+  /// in the project root names one. A channel name there (`stable`) isn't a
+  /// version `flutter-version-file` can look up, so that stays on `channel`.
+  String _ciWorkflow() {
+    final fvmrc = File(p.join(project.root.path, '.fvmrc'));
+    final pinned =
+        fvmrc.existsSync() && RegExp(r'"flutter"\s*:\s*"\d').hasMatch(fvmrc.readAsStringSync());
+    if (!pinned) return _ciWorkflowSkeleton;
+    return _ciWorkflowSkeleton.replaceFirst(
+      '          channel: stable\n',
+      '          channel: stable\n          flutter-version-file: .fvmrc\n',
+    );
   }
 
   /// Plans a file at the *project root* rather than under `lib/` — the

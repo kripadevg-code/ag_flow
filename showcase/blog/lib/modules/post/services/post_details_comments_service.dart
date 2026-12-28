@@ -13,7 +13,8 @@ class PostDetailsCommentsService extends AgBaseService {
     PostEndpoints.postComments,
     pathParams: {'id': '${argument.postId}'},
     decode: (json) => [
-      for (final item in json! as List<Object?>) Comment.fromJson(item! as Map<String, dynamic>),
+      for (final item in (json! as Map<String, dynamic>)['comments'] as List<Object?>)
+        Comment.fromJson(item! as Map<String, dynamic>),
     ],
   );
 }

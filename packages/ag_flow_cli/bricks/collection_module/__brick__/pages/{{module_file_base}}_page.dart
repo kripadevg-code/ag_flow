@@ -6,7 +6,7 @@ import 'package:{{app_package_name}}/{{{module_import_path}}}/components/{{compo
 import 'package:{{app_package_name}}/{{{module_import_path}}}/components/{{component_namespace}}/{{component_file_base}}_item.dart';
 import 'package:{{app_package_name}}/{{{module_import_path}}}/components/{{component_namespace}}/{{component_file_base}}_loading.dart';
 import 'package:{{app_package_name}}/{{{module_import_path}}}/controllers/{{module_file_base}}_controller.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class {{module_class_prefix}}Page extends AgBasePage<{{module_class_prefix}}Controller> {
   const {{module_class_prefix}}Page({super.key});

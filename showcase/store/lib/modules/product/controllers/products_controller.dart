@@ -16,6 +16,9 @@ class ProductsController extends AgBaseController<List<Product>> with AgList<Pro
 
   String? _category;
 
+  /// The category shown, or null for all of them.
+  String? get category => _category;
+
   @override
   Future<List<Product>> list() {
     final category = _category;

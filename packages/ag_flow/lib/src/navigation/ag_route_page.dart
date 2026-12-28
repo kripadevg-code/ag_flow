@@ -3,7 +3,8 @@ import 'package:ag_flow/src/navigation/ag_binding.dart';
 import 'package:ag_flow/src/navigation/ag_route_data.dart';
 import 'package:ag_flow/src/navigation/ag_transition.dart';
 import 'package:ag_flow/src/page/ag_base_page.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The [Page] an AG module's route builds — the one piece of AG that sits
 /// inside the app's own router.
@@ -67,6 +68,16 @@ class AgRoutePage<T> extends Page<T> {
 
   /// The route's non-URL payload (go_router: `state.extra`).
   final Object? extra;
+
+  /// Another `id` is another page. go_router gives `/product/7` and
+  /// `/product/8` one key, the route's pattern, so going from one to the
+  /// other would otherwise update the open route in place and leave product
+  /// 7's controller on screen.
+  @override
+  bool canUpdate(Page<dynamic> other) =>
+      super.canUpdate(other) &&
+      other is AgRoutePage &&
+      mapEquals(other.pathParameters, pathParameters);
 
   @override
   Route<T> createRoute(BuildContext context) {
@@ -157,7 +168,7 @@ class _AgPageRoute<T> extends PageRouteBuilder<T> {
   _AgPageRoute({
     required super.settings,
     required Widget child,
-    required AgTransition transition,
+    required this.transition,
     this.onDispose,
   }) : super(
          pageBuilder: (context, animation, secondaryAnimation) => child,
@@ -170,7 +181,23 @@ class _AgPageRoute<T> extends PageRouteBuilder<T> {
              : const Duration(milliseconds: 300),
        );
 
+  final AgTransition transition;
   final VoidCallback? onDispose;
+
+  @override
+  Widget buildTransitions(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    if (transition != AgTransition.platform) {
+      return super.buildTransitions(context, animation, secondaryAnimation, child);
+    }
+    return Theme.of(
+      context,
+    ).pageTransitionsTheme.buildTransitions<T>(this, context, animation, secondaryAnimation, child);
+  }
 
   @override
   void dispose() {
@@ -198,6 +225,7 @@ class _AgPageRoute<T> extends PageRouteBuilder<T> {
       case AgTransition.fade:
         return (context, animation, secondaryAnimation, child) =>
             FadeTransition(opacity: animation, child: child);
+      case AgTransition.platform: // Built by buildTransitions, which has the route.
       case AgTransition.none:
         return (context, animation, secondaryAnimation, child) => child;
     }

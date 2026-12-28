@@ -4,7 +4,7 @@ import 'package:ag_showcase_blog/modules/post/models/comment.dart';
 import 'package:ag_showcase_blog/modules/post/repos/post_details_comments_repo.dart';
 
 /// A detail-shaped module whose data happens to be a `List<Comment>` —
-/// jsonplaceholder returns every comment for a post in one call, with no
+/// dummyjson returns every comment for a post in one call, with no
 /// pagination needed, so this is genuinely a single-read "detail" list
 /// rather than a collection module fighting the wrong shape.
 class PostDetailsCommentsController extends AgBaseController<List<Comment>> with AgList<Comment> {

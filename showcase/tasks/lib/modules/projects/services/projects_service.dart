@@ -14,11 +14,7 @@ class ProjectsService extends AgBaseService
   static ProjectsService get instance => AgLocator.find<ProjectsService>();
 
   @override
-  AgPagination get pagination => const AgPageNumberPagination(
-    pageParam: '_page',
-    sizeParam: '_limit',
-    pageSize: 10,
-  );
+  AgPagination get pagination => const AgLimitOffsetPagination(pageSize: 10);
 
   @override
   Future<List<Project>> list({int page = 1}) => get(

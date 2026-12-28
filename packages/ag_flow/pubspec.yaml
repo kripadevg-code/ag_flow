@@ -3,10 +3,19 @@ description: >-
   Opinionated clean architecture for Flutter: layered feature modules with
   built-in state, DI, route-scoped controllers, paging and a swappable
   network layer.
-version: 0.5.0
+version: 0.6.0
 repository: https://github.com/kripadevg-code/ag_flow
 homepage: https://github.com/kripadevg-code/ag_flow
 issue_tracker: https://github.com/kripadevg-code/ag_flow/issues
+screenshots:
+  - description: Three apps built with AG Flow - a task planner, a shop and a magazine.
+    path: doc/screenshots/showcase.webp
+  - description: AG Tasks - guards, tabs, paging, optimistic writes and offline reads.
+    path: doc/screenshots/tasks.webp
+  - description: Daily Goods - category filters, a custom grid and a shared bag.
+    path: doc/screenshots/store.webp
+  - description: Long Reads - endless scrolling and deep-linked pages.
+    path: doc/screenshots/blog.webp
 resolution: workspace
 
 environment:
@@ -18,6 +27,7 @@ dependencies:
   dio: ^5.11.0
   flutter:
     sdk: flutter
+  material_ui: ^1.0.0
   meta: ^1.16.0
 
 dev_dependencies:
@@ -25,7 +35,7 @@ dev_dependencies:
     sdk: flutter
   # Tests only: they drive AgRoutePage through a real GoRouter, the way a
   # generated app does. The app itself owns its go_router dependency.
-  go_router: ^17.2.1
+  go_router: ^18.0.0
   leak_tracker_flutter_testing: any
   mocktail: ^1.0.5
   very_good_analysis: ^10.3.0

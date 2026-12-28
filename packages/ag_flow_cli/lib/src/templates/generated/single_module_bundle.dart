@@ -1,0 +1,121 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, implicit_dynamic_list_literal, implicit_dynamic_map_literal, inference_failure_on_collection_literal
+
+import 'package:mason/mason.dart';
+
+final singleModuleBundle = MasonBundle.fromJson(<String, dynamic>{
+  "files": [
+    {
+      "path": "bindings/{{module_file_base}}_binding.dart",
+      "data": "aW1wb3J0ICdwYWNrYWdlOmFnX2Zsb3cvYWdfZmxvdy5kYXJ0JzsKaW1wb3J0ICdwYWNrYWdlOnt7YXBwX3BhY2thZ2VfbmFtZX19L3t7e21vZHVsZV9pbXBvcnRfcGF0aH19fS9jb250cm9sbGVycy97e21vZHVsZV9maWxlX2Jhc2V9fV9jb250cm9sbGVyLmRhcnQnOwppbXBvcnQgJ3BhY2thZ2U6e3thcHBfcGFja2FnZV9uYW1lfX0ve3t7bW9kdWxlX2ltcG9ydF9wYXRofX19L3JlcG9zL3t7bW9kdWxlX2ZpbGVfYmFzZX19X3JlcG8uZGFydCc7CmltcG9ydCAncGFja2FnZTp7e2FwcF9wYWNrYWdlX25hbWV9fS97e3ttb2R1bGVfaW1wb3J0X3BhdGh9fX0vc2VydmljZXMve3ttb2R1bGVfZmlsZV9iYXNlfX1fc2VydmljZS5kYXJ0JzsKCmNsYXNzIHt7bW9kdWxlX2NsYXNzX3ByZWZpeH19QmluZGluZyBleHRlbmRzIEFnQmluZGluZyB7CiAgQG92ZXJyaWRlCiAgdm9pZCBkZXBlbmRlbmNpZXMoKSB7CiAgICBsYXp5UHV0KCgpID0+IHt7bW9kdWxlX2NsYXNzX3ByZWZpeH19U2VydmljZShBZ0xvY2F0b3IuZmluZCgpKSk7CiAgICBsYXp5UHV0KCgpID0+IHt7bW9kdWxlX2NsYXNzX3ByZWZpeH19UmVwbyhBZ0xvY2F0b3IuZmluZCgpKSk7CiAgICBsYXp5UHV0KCgpID0+IHt7bW9kdWxlX2NsYXNzX3ByZWZpeH19Q29udHJvbGxlcihBZ0xvY2F0b3IuZmluZCgpKSk7CiAgfQp9Cg==",
+      "type": "text",
+    },
+    {
+      "path": "components/{{component_namespace}}/{{component_file_base}}_appbar.dart",
+      "data": "aW1wb3J0ICdwYWNrYWdlOm1hdGVyaWFsX3VpL21hdGVyaWFsX3VpLmRhcnQnOwoKLy8vIFRoZSBhcHAgYmFyIGZvciB0aGUge3tjb21wb25lbnRfY2xhc3NfcHJlZml4fX0gcGFnZS4KLy8vIEdlbmVyYXRlZCBhcyBhIHN0YXJ0aW5nIHBvaW50IOKAlCBjdXN0b21pemUgZnJlZWx5LCBvciBkZWxldGUgdGhpcyBmaWxlCi8vLyBhbmQgaXRzIHVzZSBpbiB0aGUgcGFnZSB0byBmYWxsIGJhY2sgdG8gbm8gYXBwIGJhci4KY2xhc3Mge3tjb21wb25lbnRfY2xhc3NfcHJlZml4fX1BcHBCYXIgZXh0ZW5kcyBBcHBCYXIgewogIHt7Y29tcG9uZW50X2NsYXNzX3ByZWZpeH19QXBwQmFyKHtzdXBlci5rZXl9KQogICAgOiBzdXBlcih0aXRsZTogY29uc3QgVGV4dCgne3tjb21wb25lbnRfY2xhc3NfcHJlZml4fX0nKSk7Cn0K",
+      "type": "text",
+    },
+    {
+      "path": "components/{{component_namespace}}/{{component_file_base}}_empty.dart",
+      "data": "aW1wb3J0ICdwYWNrYWdlOm1hdGVyaWFsX3VpL21hdGVyaWFsX3VpLmRhcnQnOwoKLy8vIFRoZSBlbXB0eSBzdGF0ZSBmb3IgdGhlIHt7Y29tcG9uZW50X2NsYXNzX3ByZWZpeH19IHBhZ2UuCi8vLyBHZW5lcmF0ZWQgYXMgYSBzdGFydGluZyBwb2ludCDigJQgY3VzdG9taXplIGZyZWVseSwgb3IgZGVsZXRlIHRoaXMgZmlsZQovLy8gYW5kIGl0cyB1c2UgaW4gdGhlIHBhZ2UgdG8gZmFsbCBiYWNrIHRvIEFHJ3MgZGVmYXVsdCBlbXB0eSB3aWRnZXQuCmNsYXNzIHt7Y29tcG9uZW50X2NsYXNzX3ByZWZpeH19RW1wdHkgZXh0ZW5kcyBTdGF0ZWxlc3NXaWRnZXQgewogIGNvbnN0IHt7Y29tcG9uZW50X2NsYXNzX3ByZWZpeH19RW1wdHkoe3N1cGVyLmtleX0pOwoKICBAb3ZlcnJpZGUKICBXaWRnZXQgYnVpbGQoQnVpbGRDb250ZXh0IGNvbnRleHQpIHsKICAgIHJldHVybiBjb25zdCBDZW50ZXIoY2hpbGQ6IFRleHQoJ05vdGhpbmcgdG8gc2hvdyB5ZXQuJykpOwogIH0KfQo=",
+      "type": "text",
+    },
+    {
+      "path": "components/{{component_namespace}}/{{component_file_base}}_error.dart",
+      "data": "aW1wb3J0ICdwYWNrYWdlOm1hdGVyaWFsX3VpL21hdGVyaWFsX3VpLmRhcnQnOwoKLy8vIFRoZSBlcnJvciBzdGF0ZSBmb3IgdGhlIHt7Y29tcG9uZW50X2NsYXNzX3ByZWZpeH19IHBhZ2UuCi8vLyBHZW5lcmF0ZWQgYXMgYSBzdGFydGluZyBwb2ludCDigJQgY3VzdG9taXplIGZyZWVseSwgb3IgZGVsZXRlIHRoaXMgZmlsZQovLy8gYW5kIGl0cyB1c2UgaW4gdGhlIHBhZ2UgdG8gZmFsbCBiYWNrIHRvIEFHJ3MgZGVmYXVsdCBlcnJvciB3aWRnZXQuCmNsYXNzIHt7Y29tcG9uZW50X2NsYXNzX3ByZWZpeH19RXJyb3IgZXh0ZW5kcyBTdGF0ZWxlc3NXaWRnZXQgewogIGNvbnN0IHt7Y29tcG9uZW50X2NsYXNzX3ByZWZpeH19RXJyb3IoewogICAgcmVxdWlyZWQgdGhpcy5lcnJvciwKICAgIHJlcXVpcmVkIHRoaXMub25SZXRyeSwKICAgIHN1cGVyLmtleSwKICB9KTsKCiAgZmluYWwgT2JqZWN0IGVycm9yOwogIGZpbmFsIFZvaWRDYWxsYmFjayBvblJldHJ5OwoKICBAb3ZlcnJpZGUKICBXaWRnZXQgYnVpbGQoQnVpbGRDb250ZXh0IGNvbnRleHQpIHsKICAgIHJldHVybiBDZW50ZXIoCiAgICAgIGNoaWxkOiBDb2x1bW4oCiAgICAgICAgbWFpbkF4aXNTaXplOiBNYWluQXhpc1NpemUubWluLAogICAgICAgIGNoaWxkcmVuOiBbCiAgICAgICAgICBUZXh0KCckZXJyb3InLCB0ZXh0QWxpZ246IFRleHRBbGlnbi5jZW50ZXIpLAogICAgICAgICAgY29uc3QgU2l6ZWRCb3goaGVpZ2h0OiA4KSwKICAgICAgICAgIEZpbGxlZEJ1dHRvbihvblByZXNzZWQ6IG9uUmV0cnksIGNoaWxkOiBjb25zdCBUZXh0KCdSZXRyeScpKSwKICAgICAgICBdLAogICAgICApLAogICAgKTsKICB9Cn0K",
+      "type": "text",
+    },
+    {
+      "path": "components/{{component_namespace}}/{{component_file_base}}_loading.dart",
+      "data": "aW1wb3J0ICdwYWNrYWdlOm1hdGVyaWFsX3VpL21hdGVyaWFsX3VpLmRhcnQnOwoKLy8vIFRoZSBsb2FkaW5nIHN0YXRlIGZvciB0aGUge3tjb21wb25lbnRfY2xhc3NfcHJlZml4fX0gcGFnZS4KLy8vIEdlbmVyYXRlZCBhcyBhIHN0YXJ0aW5nIHBvaW50IOKAlCBjdXN0b21pemUgZnJlZWx5LCBvciBkZWxldGUgdGhpcyBmaWxlCi8vLyBhbmQgaXRzIHVzZSBpbiB0aGUgcGFnZSB0byBmYWxsIGJhY2sgdG8gQUcncyBkZWZhdWx0IGxvYWRpbmcgd2lkZ2V0LgpjbGFzcyB7e2NvbXBvbmVudF9jbGFzc19wcmVmaXh9fUxvYWRpbmcgZXh0ZW5kcyBTdGF0ZWxlc3NXaWRnZXQgewogIGNvbnN0IHt7Y29tcG9uZW50X2NsYXNzX3ByZWZpeH19TG9hZGluZyh7c3VwZXIua2V5fSk7CgogIEBvdmVycmlkZQogIFdpZGdldCBidWlsZChCdWlsZENvbnRleHQgY29udGV4dCkgewogICAgcmV0dXJuIGNvbnN0IENlbnRlcihjaGlsZDogQ2lyY3VsYXJQcm9ncmVzc0luZGljYXRvcigpKTsKICB9Cn0K",
+      "type": "text",
+    },
+    {
+      "path": "controllers/{{module_file_base}}_controller.dart",
+      "data": "aW1wb3J0ICdwYWNrYWdlOmFnX2Zsb3cvYWdfZmxvdy5kYXJ0JzsKe3sjaGFzX21vZGVsfX1pbXBvcnQgJ3BhY2thZ2U6e3thcHBfcGFja2FnZV9uYW1lfX0ve3t7bW9kdWxlX2ltcG9ydF9wYXRofX19L21vZGVscy97e21vZGVsX2ZpbGVfYmFzZX19LmRhcnQnOwp7ey9oYXNfbW9kZWx9fWltcG9ydCAncGFja2FnZTp7e2FwcF9wYWNrYWdlX25hbWV9fS97e3ttb2R1bGVfaW1wb3J0X3BhdGh9fX0vcmVwb3Mve3ttb2R1bGVfZmlsZV9iYXNlfX1fcmVwby5kYXJ0JzsKCi8vLyBMb2FkcyB0aGlzIG1vZHVsZSdzIG9uZSByZWNvcmQgdGhyb3VnaCB0aGUgUmVwbzsgYSB3cml0ZSBnb2VzIHRvIHRoZQovLy8gc2FtZSByZWNvcmQgYW5kIHNob3dzIHRoZSByZXN1bHQuCmNsYXNzIHt7bW9kdWxlX2NsYXNzX3ByZWZpeH19Q29udHJvbGxlciBleHRlbmRzIEFnQmFzZUNvbnRyb2xsZXI8e3ttb2RlbF9jbGFzc319PgogICAgd2l0aCBBZ1JldHJpZXZlPHt7bW9kZWxfY2xhc3N9fT4gewogIHt7bW9kdWxlX2NsYXNzX3ByZWZpeH19Q29udHJvbGxlcih0aGlzLl9yZXBvKTsKCiAgZmluYWwge3ttb2R1bGVfY2xhc3NfcHJlZml4fX1SZXBvIF9yZXBvOwoKICBAb3ZlcnJpZGUKICBGdXR1cmU8e3ttb2RlbF9jbGFzc319PiByZXRyaWV2ZSgpID0+IF9yZXBvLnJldHJpZXZlKCk7Cnt7I2dlbmVyYXRlX3VwZGF0ZX19CiAgRnV0dXJlPHZvaWQ+IHVwZGF0ZSh7e21vZGVsX2NsYXNzfX0gaXRlbSkgYXN5bmMgewogICAgZW1pdChBZ1BhZ2VTdGF0ZS5zdWNjZXNzKGF3YWl0IF9yZXBvLnVwZGF0ZShpdGVtKSkpOwogIH0Ke3svZ2VuZXJhdGVfdXBkYXRlfX19Cg==",
+      "type": "text",
+    },
+    {
+      "path": "pages/{{module_file_base}}_page.dart",
+      "data": "aW1wb3J0ICdwYWNrYWdlOmFnX2Zsb3cvYWdfZmxvdy5kYXJ0JzsKaW1wb3J0ICdwYWNrYWdlOnt7YXBwX3BhY2thZ2VfbmFtZX19L3t7e21vZHVsZV9pbXBvcnRfcGF0aH19fS9jb21wb25lbnRzL3t7Y29tcG9uZW50X25hbWVzcGFjZX19L3t7Y29tcG9uZW50X2ZpbGVfYmFzZX19X2FwcGJhci5kYXJ0JzsKaW1wb3J0ICdwYWNrYWdlOnt7YXBwX3BhY2thZ2VfbmFtZX19L3t7e21vZHVsZV9pbXBvcnRfcGF0aH19fS9jb21wb25lbnRzL3t7Y29tcG9uZW50X25hbWVzcGFjZX19L3t7Y29tcG9uZW50X2ZpbGVfYmFzZX19X2VtcHR5LmRhcnQnOwppbXBvcnQgJ3BhY2thZ2U6e3thcHBfcGFja2FnZV9uYW1lfX0ve3t7bW9kdWxlX2ltcG9ydF9wYXRofX19L2NvbXBvbmVudHMve3tjb21wb25lbnRfbmFtZXNwYWNlfX0ve3tjb21wb25lbnRfZmlsZV9iYXNlfX1fZXJyb3IuZGFydCc7CmltcG9ydCAncGFja2FnZTp7e2FwcF9wYWNrYWdlX25hbWV9fS97e3ttb2R1bGVfaW1wb3J0X3BhdGh9fX0vY29tcG9uZW50cy97e2NvbXBvbmVudF9uYW1lc3BhY2V9fS97e2NvbXBvbmVudF9maWxlX2Jhc2V9fV9sb2FkaW5nLmRhcnQnOwppbXBvcnQgJ3BhY2thZ2U6e3thcHBfcGFja2FnZV9uYW1lfX0ve3t7bW9kdWxlX2ltcG9ydF9wYXRofX19L2NvbnRyb2xsZXJzL3t7bW9kdWxlX2ZpbGVfYmFzZX19X2NvbnRyb2xsZXIuZGFydCc7CmltcG9ydCAncGFja2FnZTptYXRlcmlhbF91aS9tYXRlcmlhbF91aS5kYXJ0JzsKCmNsYXNzIHt7bW9kdWxlX2NsYXNzX3ByZWZpeH19UGFnZSBleHRlbmRzIEFnQmFzZVBhZ2U8e3ttb2R1bGVfY2xhc3NfcHJlZml4fX1Db250cm9sbGVyPiB7CiAgY29uc3Qge3ttb2R1bGVfY2xhc3NfcHJlZml4fX1QYWdlKHtzdXBlci5rZXl9KTsKCiAgQG92ZXJyaWRlCiAgUHJlZmVycmVkU2l6ZVdpZGdldD8gYXBwQmFyKEJ1aWxkQ29udGV4dCBjb250ZXh0KSA9PgogICAgICB7e2NvbXBvbmVudF9jbGFzc19wcmVmaXh9fUFwcEJhcigpOwoKICBAb3ZlcnJpZGUKICBXaWRnZXRCdWlsZGVyPyBnZXQgbG9hZGluZ0J1aWxkZXIgPT4KICAgICAgKGNvbnRleHQpID0+IGNvbnN0IHt7Y29tcG9uZW50X2NsYXNzX3ByZWZpeH19TG9hZGluZygpOwoKICBAb3ZlcnJpZGUKICBXaWRnZXQgRnVuY3Rpb24oQnVpbGRDb250ZXh0LCBPYmplY3QsIFN0YWNrVHJhY2U/LCBWb2lkQ2FsbGJhY2spPwogIGdldCBlcnJvckJ1aWxkZXIgPT4KICAgICAgKGNvbnRleHQsIGVycm9yLCBzdGFja1RyYWNlLCByZXRyeSkgPT4KICAgICAgICAgIHt7Y29tcG9uZW50X2NsYXNzX3ByZWZpeH19RXJyb3IoZXJyb3I6IGVycm9yLCBvblJldHJ5OiByZXRyeSk7CgogIEBvdmVycmlkZQogIFdpZGdldEJ1aWxkZXI/IGdldCBlbXB0eUJ1aWxkZXIgPT4KICAgICAgKGNvbnRleHQpID0+IGNvbnN0IHt7Y29tcG9uZW50X2NsYXNzX3ByZWZpeH19RW1wdHkoKTsKCiAgQG92ZXJyaWRlCiAgV2lkZ2V0IGJ1aWxkU3VjY2VzcyhCdWlsZENvbnRleHQgY29udGV4dCkgewogICAgZmluYWwgZGF0YSA9IGNvbnRyb2xsZXIuc3RhdGUuZGF0YU9yTnVsbDsKICAgIC8vIFRPRE86IHJlcGxhY2Ugd2l0aCB0aGUgcmVhbCBVSS4KICAgIHJldHVybiBDZW50ZXIoY2hpbGQ6IFRleHQoZGF0YS50b1N0cmluZygpKSk7CiAgfQp9Cg==",
+      "type": "text",
+    },
+    {
+      "path": "repos/{{module_file_base}}_repo.dart",
+      "data": "aW1wb3J0ICdwYWNrYWdlOmFnX2Zsb3cvYWdfZmxvdy5kYXJ0JzsKe3sjaGFzX21vZGVsfX1pbXBvcnQgJ3BhY2thZ2U6e3thcHBfcGFja2FnZV9uYW1lfX0ve3t7bW9kdWxlX2ltcG9ydF9wYXRofX19L21vZGVscy97e21vZGVsX2ZpbGVfYmFzZX19LmRhcnQnOwp7ey9oYXNfbW9kZWx9fWltcG9ydCAncGFja2FnZTp7e2FwcF9wYWNrYWdlX25hbWV9fS97e3ttb2R1bGVfaW1wb3J0X3BhdGh9fX0vc2VydmljZXMve3ttb2R1bGVfZmlsZV9iYXNlfX1fc2VydmljZS5kYXJ0JzsKCi8vLyBUaGUgb25lIFJlcG8gZm9yIHRoaXMgbW9kdWxlOiBpdCBkZWNpZGVzIHdoZXJlIGRhdGEgY29tZXMgZnJvbS4gVG9kYXkKLy8vIGV2ZXJ5IG1ldGhvZCBkZWxlZ2F0ZXMgdG8gdGhlIFNlcnZpY2U7IGFkZCBjYWNoaW5nIG9yIG9mZmxpbmUgc3VwcG9ydAovLy8gaGVyZSB3aXRob3V0IHRvdWNoaW5nIGFueXRoaW5nIGFib3ZlIGl0LiBbZ3VhcmRdIHR1cm5zIFNlcnZpY2UgZXJyb3JzCi8vLyBpbnRvIGFuIFtBZ1JlcG9FeGNlcHRpb25dLCBzbyBjb250cm9sbGVycyBuZXZlciBzZWUgSFRUUCBkZXRhaWxzLgpjbGFzcyB7e21vZHVsZV9jbGFzc19wcmVmaXh9fVJlcG8gZXh0ZW5kcyBBZ0Jhc2VSZXBvIHsKICB7e21vZHVsZV9jbGFzc19wcmVmaXh9fVJlcG8odGhpcy5fc2VydmljZSk7CgogIGZpbmFsIHt7bW9kdWxlX2NsYXNzX3ByZWZpeH19U2VydmljZSBfc2VydmljZTsKCiAgRnV0dXJlPHt7bW9kZWxfY2xhc3N9fT4gcmV0cmlldmUoKSA9PiBndWFyZChfc2VydmljZS5yZXRyaWV2ZSk7Cnt7I2dlbmVyYXRlX3VwZGF0ZX19CiAgRnV0dXJlPHt7bW9kZWxfY2xhc3N9fT4gdXBkYXRlKHt7bW9kZWxfY2xhc3N9fSBpdGVtKSA9PgogICAgICBndWFyZCgoKSA9PiBfc2VydmljZS51cGRhdGUoaXRlbSkpOwp7ey9nZW5lcmF0ZV91cGRhdGV9fX0K",
+      "type": "text",
+    },
+    {
+      "path": "services/{{module_file_base}}_service.dart",
+      "data": "aW1wb3J0ICdwYWNrYWdlOmFnX2Zsb3cvYWdfZmxvdy5kYXJ0JzsKe3sjaGFzX21vZGVsfX1pbXBvcnQgJ3BhY2thZ2U6e3thcHBfcGFja2FnZV9uYW1lfX0ve3t7bW9kdWxlX2ltcG9ydF9wYXRofX19L21vZGVscy97e21vZGVsX2ZpbGVfYmFzZX19LmRhcnQnOwp7ey9oYXNfbW9kZWx9fQovLy8gT25lIHJlY29yZCB3aXRoIG5vIGlkLCBzbyBpdHMgbWV0aG9kcyB0YWtlIG5vbmUgYW5kIGl0IGxpc3RzIG5vIGFjdGlvbgovLy8gbWl4aW5zLiBUaGUgYm9kaWVzIGJlbG93IGFyZSB5b3VyczogYSBzdGFydGluZyBwb2ludCB3cml0dGVuIHdpdGggYGdldGAKLy8vIGFuZCBgcHV0YCwgc28gY2hhbmdlIGFueSBvZiB0aGVtIGZyZWVseSB3aGVuIHRoZSBiYWNrZW5kIGRvZXMgc29tZXRoaW5nCi8vLyB1bnVzdWFsLgp7e15oYXNfbW9kZWx9fS8vLwovLy8gUmVwbGFjZSBgZHluYW1pY2Agd2l0aCB5b3VyIHJlYWwgbW9kZWwgdHlwZS4Ke3svaGFzX21vZGVsfX1jbGFzcyB7e21vZHVsZV9jbGFzc19wcmVmaXh9fVNlcnZpY2UgZXh0ZW5kcyBBZ0Jhc2VTZXJ2aWNlIHsKICB7e21vZHVsZV9jbGFzc19wcmVmaXh9fVNlcnZpY2Uoc3VwZXIuYXBpUHJvdmlkZXIpOwoKICAvLyBUT0RPOiBwb2ludCB0aGlzIGF0IGEgcmVhbCBlbmRwb2ludCBkZWNsYXJlZCBpbiBjb3JlL2VuZHBvaW50cy5kYXJ0LgogIEFnRW5kcG9pbnQgZ2V0IGVuZHBvaW50ID0+CiAgICAgIHRocm93IFVuaW1wbGVtZW50ZWRFcnJvcigne3ttb2R1bGVfY2xhc3NfcHJlZml4fX1TZXJ2aWNlLmVuZHBvaW50Jyk7Cgp7eyNoYXNfbW9kZWx9fSAge3ttb2RlbF9jbGFzc319IGZyb21Kc29uKE1hcDxTdHJpbmcsIGR5bmFtaWM+IGpzb24pID0+CiAgICAgIHt7bW9kZWxfY2xhc3N9fS5mcm9tSnNvbihqc29uKTsKe3sjbmVlZHNfdG9fanNvbn19CgogIE1hcDxTdHJpbmcsIGR5bmFtaWM+IHRvSnNvbih7e21vZGVsX2NsYXNzfX0gaXRlbSkgPT4gaXRlbS50b0pzb24oKTsKe3svbmVlZHNfdG9fanNvbn19e3svaGFzX21vZGVsfX17e15oYXNfbW9kZWx9fSAgLy8gVE9ETzogcmVwbGFjZSBgZHluYW1pY2Agd2l0aCB5b3VyIG1vZGVsIHR5cGUsIHRoZW4gZGVjb2RlL2VuY29kZSBpdC4KICBkeW5hbWljIGZyb21Kc29uKE1hcDxTdHJpbmcsIGR5bmFtaWM+IGpzb24pID0+CiAgICAgIHRocm93IFVuaW1wbGVtZW50ZWRFcnJvcigne3ttb2R1bGVfY2xhc3NfcHJlZml4fX1TZXJ2aWNlLmZyb21Kc29uJyk7Cnt7I25lZWRzX3RvX2pzb259fQoKICBNYXA8U3RyaW5nLCBkeW5hbWljPiB0b0pzb24oZHluYW1pYyBpdGVtKSA9PgogICAgICB0aHJvdyBVbmltcGxlbWVudGVkRXJyb3IoJ3t7bW9kdWxlX2NsYXNzX3ByZWZpeH19U2VydmljZS50b0pzb24nKTsKe3svbmVlZHNfdG9fanNvbn19e3svaGFzX21vZGVsfX0KCiAgRnV0dXJlPHt7bW9kZWxfY2xhc3N9fT4gcmV0cmlldmUoKSA9PiBnZXQoCiAgICBlbmRwb2ludCwKICAgIGRlY29kZTogKGpzb24pID0+IGZyb21Kc29uKGpzb24hIGFzIE1hcDxTdHJpbmcsIGR5bmFtaWM+KSwKICApOwp7eyNnZW5lcmF0ZV91cGRhdGV9fQoKICBGdXR1cmU8e3ttb2RlbF9jbGFzc319PiB1cGRhdGUoe3ttb2RlbF9jbGFzc319IGl0ZW0pID0+IHB1dCgKICAgIGVuZHBvaW50LAogICAgYm9keTogdG9Kc29uKGl0ZW0pLAogICAgZGVjb2RlOiAoanNvbikgPT4gZnJvbUpzb24oanNvbiEgYXMgTWFwPFN0cmluZywgZHluYW1pYz4pLAogICk7Cnt7L2dlbmVyYXRlX3VwZGF0ZX19fQo=",
+      "type": "text",
+    },
+    {
+      "path": "test/{{module_file_base}}_test.dart",
+      "data": "aW1wb3J0ICdwYWNrYWdlOmFnX2Zsb3cvYWdfZmxvdy5kYXJ0JzsKaW1wb3J0ICdwYWNrYWdlOmFnX2Zsb3cvdGVzdGluZy5kYXJ0JzsKe3sjaGFzX21vZGVsfX1pbXBvcnQgJ3BhY2thZ2U6e3thcHBfcGFja2FnZV9uYW1lfX0ve3t7bW9kdWxlX2ltcG9ydF9wYXRofX19L21vZGVscy97e21vZGVsX2ZpbGVfYmFzZX19LmRhcnQnOwp7ey9oYXNfbW9kZWx9fWltcG9ydCAncGFja2FnZTp7e2FwcF9wYWNrYWdlX25hbWV9fS97e3ttb2R1bGVfaW1wb3J0X3BhdGh9fX0vY29udHJvbGxlcnMve3ttb2R1bGVfZmlsZV9iYXNlfX1fY29udHJvbGxlci5kYXJ0JzsKaW1wb3J0ICdwYWNrYWdlOnt7YXBwX3BhY2thZ2VfbmFtZX19L3t7e21vZHVsZV9pbXBvcnRfcGF0aH19fS9yZXBvcy97e21vZHVsZV9maWxlX2Jhc2V9fV9yZXBvLmRhcnQnOwppbXBvcnQgJ3BhY2thZ2U6e3thcHBfcGFja2FnZV9uYW1lfX0ve3t7bW9kdWxlX2ltcG9ydF9wYXRofX19L3NlcnZpY2VzL3t7bW9kdWxlX2ZpbGVfYmFzZX19X3NlcnZpY2UuZGFydCc7CmltcG9ydCAncGFja2FnZTpmbHV0dGVyX3Rlc3QvZmx1dHRlcl90ZXN0LmRhcnQnOwoKLy8vIEEgU2VydmljZSB0aGF0IGNvdW50cyBlYWNoIGxvYWQgYW5kIHRoZW4gZmFpbHMsIHNvIHRoZSBSZXBvIGFuZCB0aGUKLy8vIENvbnRyb2xsZXIgYXJlIHRlc3RlZCB3aXRob3V0IGEgbmV0d29yayBvciByZWFsIGVuZHBvaW50cy4gT25jZSB0aGUKLy8vIFNlcnZpY2UgcG9pbnRzIGF0IHJlYWwgZW5kcG9pbnRzLCB0ZXN0IGl0IGFnYWluc3QgYW4KLy8vIFtBZ0Zha2VBcGlQcm92aWRlcl0gdG9vLgpjbGFzcyBfRmFrZVNlcnZpY2UgZXh0ZW5kcyB7e21vZHVsZV9jbGFzc19wcmVmaXh9fVNlcnZpY2UgewogIF9GYWtlU2VydmljZSgpIDogc3VwZXIoQWdGYWtlQXBpUHJvdmlkZXIoKSk7CgogIGludCBsb2FkcyA9IDA7CgogIEBvdmVycmlkZQogIEZ1dHVyZTx7e21vZGVsX2NsYXNzfX0+IHJldHJpZXZlKCkgYXN5bmMgewogICAgbG9hZHMrKzsKICAgIHRocm93IGNvbnN0IEFnQXBpRXhjZXB0aW9uKG1lc3NhZ2U6ICdvZmZsaW5lJywgdHlwZTogQWdBcGlFcnJvclR5cGUuY29ubmVjdGlvbik7CiAgfQp9Cgp2b2lkIG1haW4oKSB7CiAgbGF0ZSBfRmFrZVNlcnZpY2Ugc2VydmljZTsKICBsYXRlIHt7bW9kdWxlX2NsYXNzX3ByZWZpeH19Q29udHJvbGxlciBjb250cm9sbGVyOwoKICBzZXRVcCgoKSB7CiAgICByZXNldEFnRmxvdygpOwogICAgc2VydmljZSA9IF9GYWtlU2VydmljZSgpOwogICAgY29udHJvbGxlciA9IHt7bW9kdWxlX2NsYXNzX3ByZWZpeH19Q29udHJvbGxlcih7e21vZHVsZV9jbGFzc19wcmVmaXh9fVJlcG8oc2VydmljZSkpOwogICAgYWRkVGVhckRvd24oY29udHJvbGxlci5kaXNwb3NlKTsKICB9KTsKCiAgdGVzdCgndGhlIENvbnRyb2xsZXIgbG9hZHMgdGhyb3VnaCB0aGUgUmVwbycsICgpIGFzeW5jIHsKICAgIGF3YWl0IGNvbnRyb2xsZXIubG9hZEluaXRpYWwoKTsKICAgIGV4cGVjdChzZXJ2aWNlLmxvYWRzLCAxKTsKICB9KTsKCiAgdGVzdCgnYSBuZXR3b3JrIGVycm9yIHJlYWNoZXMgdGhlIENvbnRyb2xsZXIgYXMgQWdSZXBvRXJyb3JLaW5kLm5ldHdvcmsnLCAoKSBhc3luYyB7CiAgICBhd2FpdCBjb250cm9sbGVyLmxvYWRJbml0aWFsKCk7CiAgICBleHBlY3QoCiAgICAgIGNvbnRyb2xsZXIuc3RhdGUsCiAgICAgIGlzQTxBZ1BhZ2VFcnJvcjx7e21vZGVsX2NsYXNzfX0+PigpLmhhdmluZygKICAgICAgICAocykgPT4gcy5lcnJvciwKICAgICAgICAnZXJyb3InLAogICAgICAgIGlzQTxBZ1JlcG9FeGNlcHRpb24+KCkuaGF2aW5nKChlKSA9PiBlLmtpbmQsICdraW5kJywgQWdSZXBvRXJyb3JLaW5kLm5ldHdvcmspLAogICAgICApLAogICAgKTsKICB9KTsKfQo=",
+      "type": "text",
+    },
+  ],
+  "hooks": [],
+  "name": "single_module",
+  "description": "Generates the page/controller/repo/service/binding/component files for an AG single-record root module.",
+  "version": "0.1.0",
+  "environment": {"mason": ">=0.1.0 <0.2.0"},
+  "vars": {
+    "app_package_name": {
+      "type": "string",
+      "description": "The consuming app's own package name (from its pubspec.yaml).",
+    },
+    "module_import_path": {
+      "type": "string",
+      "description":
+          "The modules/ + root path segment used for package imports, e.g. modules/profile.",
+    },
+    "module_class_prefix": {
+      "type": "string",
+      "description": "Singular PascalCase class prefix, e.g. Profile.",
+    },
+    "module_file_base": {
+      "type": "string",
+      "description": "snake_case file-name base for layer files, e.g. profile.",
+    },
+    "component_class_prefix": {
+      "type": "string",
+      "description": "Cumulative, never-pluralized PascalCase prefix for components, e.g. Profile.",
+    },
+    "component_file_base": {
+      "type": "string",
+      "description":
+          "Raw, never-pluralized snake_case file-name base for components, e.g. profile.",
+    },
+    "component_namespace": {
+      "type": "string",
+      "description": "Bare last path segment, used as the component folder name.",
+    },
+    "model_class": {
+      "type": "string",
+      "description": "The module's model type, e.g. Profile; `dynamic` when none was given.",
+      "default": "dynamic",
+    },
+    "model_file_base": {
+      "type": "string",
+      "description": "snake_case file base for the model, e.g. profile.",
+      "default": "model",
+    },
+    "has_model": {
+      "type": "boolean",
+      "description": "Whether a real model type was generated for this module.",
+      "default": false,
+    },
+    "generate_update": {
+      "type": "boolean",
+      "description": "Whether to generate an update() stub across Service/Repo/Controller.",
+      "default": true,
+    },
+    "needs_to_json": {
+      "type": "boolean",
+      "description": "Whether any listed action mixin (update) needs toJson.",
+      "default": true,
+    },
+  },
+});

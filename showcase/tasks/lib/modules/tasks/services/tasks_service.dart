@@ -19,20 +19,23 @@ class TasksService extends AgBaseService
 
   static TasksService get instance => AgLocator.find<TasksService>();
 
-  // jsonplaceholder paginates with ?_start=N&_limit=N (limit/offset)
+  // Pages with ?offset=N&limit=N.
   @override
-  AgPagination get pagination => const AgLimitOffsetPagination(
-    offsetParam: '_start',
-    limitParam: '_limit',
-  );
+  AgPagination get pagination => const AgLimitOffsetPagination();
 
   @override
   Future<List<Task>> list({int page = 1}) => get(
     TaskEndpoints.tasks,
     queryParams: pagination.query(page),
-    decode: (json) => [
-      for (final item in json! as List<Object?>) Task.fromJson(item! as Map<String, dynamic>),
-    ],
+    decode: _tasks,
+  );
+
+  /// A feature-specific read, beside the standard actions: one project's
+  /// tasks, all at once.
+  Future<List<Task>> listForProject(int projectId) => get(
+    TaskEndpoints.tasks,
+    queryParams: {'projectId': projectId},
+    decode: _tasks,
   );
 
   @override
@@ -59,4 +62,8 @@ class TasksService extends AgBaseService
 
   @override
   Future<void> destroy(int id) => delete(TaskEndpoints.taskById, pathParams: {'id': id});
+
+  static List<Task> _tasks(Object? json) => [
+    for (final item in json! as List<Object?>) Task.fromJson(item! as Map<String, dynamic>),
+  ];
 }

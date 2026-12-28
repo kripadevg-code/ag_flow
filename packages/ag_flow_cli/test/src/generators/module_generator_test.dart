@@ -253,6 +253,21 @@ void main() {
       );
     });
 
+    test('a fresh single module matches the single_module golden', () async {
+      final ops = await ModuleGenerator(
+        project: Project(appDir),
+        single: true,
+      ).plan(ModulePath.parse('profile'));
+      await Executor(dryRun: false, logger: quietLogger).execute(ops);
+
+      for (final top in ['lib', 'test']) {
+        _expectMatchesGolden(
+          Directory(p.join(appDir.path, top, 'modules', 'profile')),
+          Directory(p.join(goldensDir.path, 'single_module', top, 'modules', 'profile')),
+        );
+      }
+    });
+
     test('withTests: false plans no starter test', () async {
       final ops = await ModuleGenerator(
         project: Project(appDir),

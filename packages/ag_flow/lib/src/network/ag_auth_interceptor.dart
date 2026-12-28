@@ -1,4 +1,8 @@
+import 'dart:async';
+
+import 'package:ag_flow/src/network/ag_api_exception.dart';
 import 'package:ag_flow/src/network/ag_auth.dart';
+import 'package:ag_flow/src/network/ag_resend.dart';
 import 'package:dio/dio.dart';
 
 /// Adds [AgAuth]'s token header to every request whose endpoint has
@@ -80,7 +84,18 @@ class AgAuthInterceptor extends Interceptor {
         return handler.next(err);
       }
       options.extra[_resentKey] = true;
-      handler.resolve(await _dio.fetch<dynamic>(options));
+      handler.resolve(await resend(_dio, options));
+    } on _RefreshUnreachable catch (unreachable) {
+      // The session may still be good, so the caller sees a network problem,
+      // not the 401.
+      handler.next(
+        DioException(
+          requestOptions: options,
+          type: DioExceptionType.connectionError,
+          error: unreachable.cause,
+          message: 'Could not reach the server to refresh the session',
+        ),
+      );
     } on DioException catch (resendError) {
       handler.next(resendError);
     } on Object {
@@ -93,7 +108,8 @@ class AgAuthInterceptor extends Interceptor {
       var refreshed = false;
       try {
         refreshed = await auth.refreshToken();
-      } on Object {
+      } on Object catch (error) {
+        if (_isUnreachable(error)) throw _RefreshUnreachable(error);
         refreshed = false;
       }
       if (!refreshed) await auth.logOut();
@@ -103,8 +119,25 @@ class AgAuthInterceptor extends Interceptor {
     }
   }
 
+  /// Whether [error] means the server never judged the refresh: no network,
+  /// a timeout, or a `5xx`. Logging out then would end a good session.
+  static bool _isUnreachable(Object error) {
+    if (error is TimeoutException) return true;
+    final api = error is DioException ? AgApiException.fromDioException(error) : error;
+    return api is AgApiException &&
+        (api.type == AgApiErrorType.connection ||
+            api.type == AgApiErrorType.timeout ||
+            (api.statusCode ?? 0) >= 500);
+  }
+
   static bool _hasHeader(RequestOptions options, String name) {
     final lower = name.toLowerCase();
     return options.headers.keys.any((key) => key.toLowerCase() == lower);
   }
+}
+
+class _RefreshUnreachable implements Exception {
+  const _RefreshUnreachable(this.cause);
+
+  final Object cause;
 }

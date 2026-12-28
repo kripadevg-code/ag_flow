@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A reusable item widget for the Product collection.
 /// Generated as a starting point — customize freely.

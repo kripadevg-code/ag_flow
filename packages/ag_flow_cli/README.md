@@ -9,14 +9,20 @@ command instead of hand-writing a page/controller/repo/service/binding set
 ## Install
 
 ```bash
-dart pub global activate --source git https://github.com/kripadevg-code/ag_flow.git --git-path packages/ag_flow_cli --git-ref ag_flow_cli-v0.1.0
+dart pub add --dev ag_flow_cli        # run it as: dart run ag_flow_cli:ag
+dart pub global activate ag_flow_cli  # optional: just `ag`, anywhere
 ```
+
+If the shell says `command not found: ag` after the second one, add
+`~/.pub-cache/bin` to your `PATH`. In a project that pins its SDK with
+FVM, run `fvm dart run ag_flow_cli:ag`.
 
 ## Usage
 
 ```bash
 ag init                    # once per project — bootstraps lib/core/
 ag g m product              # a collection (root) module
+ag g m profile --single     # a root module that shows one record, not a list
 ag g m product/details      # a detail (child) module — requires product to already exist
 ag g m product/details/reviews/comments   # nesting to any depth
 ag analyze                  # validate the project against AG's structural rules
@@ -75,6 +81,18 @@ default pluralizer gets a root module's name wrong, override it:
 
 ```bash
 ag g m company --plural=companies   # ClassPrefix becomes "Companies", not the default guess
+```
+
+The name is chosen once: later runs, child modules and `ag analyze` read it
+back from the route's binding in `app_pages.dart`.
+
+**A root module that is not a list** — a profile, settings, a dashboard —
+is `--single`: singular names (`ProfilePage`), a Controller with
+`AgRetrieve`, a Service whose `retrieve()` takes no id, and no item
+component. Of `--methods`, only `update` applies.
+
+```bash
+ag g m profile --single
 ```
 
 **By default, every module's Service/Repo/Controller also get `create`/
@@ -151,11 +169,29 @@ the same architecture without being told:
 | `CLAUDE.md` | A pointer to `AGENTS.md`, not a second copy that can drift. |
 | `.github/workflows/ag.yaml` | Runs `ag analyze` + analysis + tests on every push. |
 | `.githooks/pre-commit` | The same check locally. Opt in with `git config core.hooksPath .githooks`. |
-| `.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json` | Register the `ag` MCP server (`dart run ag_flow_cli:ag mcp`) for Claude Code, Cursor and VS Code. An existing config only gains the `ag` entry. |
+| `.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json` | Register the `ag` MCP server (`dart run ag_flow_cli:ag mcp`) for Claude Code, Cursor and VS Code — through `fvm` when the project has an `.fvmrc`. An existing config only gains the `ag` entry. |
 
 Instructions are advisory; the workflow and hook are the gate. The first four are
 skipped if they already exist, so re-running `ag init` never overwrites an
 edited standard.
+
+You run `ag init` once. After that, any of these files you delete stays
+deleted: a later run lists what it left out, and `ag init --all` adds it.
+
+**In a monorepo**, a coding agent opened at the repo's root doesn't see the
+app's config. Register the server in the root's own `.mcp.json`, starting it
+in the app's folder (drop `fvm` if you don't use it):
+
+```json
+{
+  "mcpServers": {
+    "ag": {
+      "command": "sh",
+      "args": ["-c", "cd apps/my_app && exec fvm dart run ag_flow_cli:ag mcp"]
+    }
+  }
+}
+```
 
 This matters most with AI agents: an agent that knows the standard runs
 `ag g m product --from-json=api.json` — one command — instead of writing
@@ -216,10 +252,6 @@ printed (one per line) otherwise.
 
 **Known limitations**:
 
-- A module generated with a custom `--plural=` override isn't recorded
-  anywhere `ag analyze` can read it back from, so re-deriving that
-  module's expected file names with the default pluralizer can produce a
-  false "missing layer file" positive.
 - The resolved-model checks work correctly via `dart run` and a real
   `dart pub global activate`-installed `ag` (this package's only
   documented install method — see above) but not via a standalone

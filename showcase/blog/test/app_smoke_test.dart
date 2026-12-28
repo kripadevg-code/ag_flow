@@ -17,17 +17,11 @@ class FakeApi implements ApiProvider {
   static Map<String, dynamic> item(int id) => {
     'id': id,
     'userId': 1,
-    'postId': 1,
     'title': 'Item $id',
     'body': 'body',
-    'name': 'name',
-    'email': 'a@b.c',
-    'completed': false,
-    'category': 'tools',
-    'description': 'd',
-    'image': '',
-    'price': 10,
-    'rating': {'rate': 4, 'count': 1},
+    'tags': ['travel'],
+    'reactions': {'likes': 3, 'dislikes': 0},
+    'user': {'id': 1, 'username': 'ada', 'fullName': 'Ada L'},
   };
 
   @override
@@ -43,14 +37,14 @@ class FakeApi implements ApiProvider {
     final Object? json;
     if (request.method == AgHttpMethod.delete) {
       json = <String, dynamic>{};
-    } else if (path.endsWith('/categories')) {
-      json = ['tools', 'toys'];
     } else if (request.method == AgHttpMethod.post) {
       json = item(99); // a newly created resource gets a new id
     } else if (request.method != AgHttpMethod.get || RegExp(r'/\d+$').hasMatch(path)) {
       json = item(1);
     } else {
-      json = [for (var i = 1; i <= 3; i++) item(i)];
+      json = {
+        path.endsWith('/comments') ? 'comments' : 'posts': [for (var i = 1; i <= 3; i++) item(i)],
+      };
     }
     return AgResponse<D>(
       statusCode: 200,
@@ -74,6 +68,9 @@ void main() {
     final posts = AgLocator.find<PostsController>();
     expect(posts.state.dataOrNull, hasLength(3));
     expect(find.text('Item 1'), findsWidgets);
+    await posts.create(Post.fromJson(FakeApi.item(9)));
+    await posts.destroy(99);
+    expect(posts.state.dataOrNull, hasLength(3));
 
     RouteManagement.goToPostDetailsPage(
       const PostDetailsPageArgument(postId: 1),
@@ -99,6 +96,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(AgLocator.find<PostDetailsController>, throwsStateError);
 
+    expect(api.calls, contains('POST /posts/add'));
     expect(api.calls, contains('GET /posts/1'));
     expect(api.calls, contains('PUT /posts/1'));
     expect(api.calls, contains('GET /posts/1/comments'));

@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:ag_flow/ag_flow.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 // These drive AgRoutePage through a real GoRouter, built exactly the way a
 // generated app's core/routes/app_pages.dart builds one — AG owns no
@@ -60,6 +60,100 @@ class _TrackedPage extends AgBasePage<_TrackedController> {
 
   @override
   Widget buildSuccess(BuildContext context) => const Text('tracked');
+}
+
+class _Put<T extends AgBaseController<dynamic>> extends AgBinding {
+  _Put(this.controller);
+
+  final T controller;
+
+  @override
+  void dependencies() => put<T>(controller);
+}
+
+class _OtherTabController extends AgBaseController<String> with AgRetrieve<String> {
+  int loads = 0;
+
+  @override
+  Future<String> retrieve() async {
+    loads++;
+    return 'second tab';
+  }
+}
+
+class _OtherTabPage extends AgBasePage<_OtherTabController> {
+  const _OtherTabPage();
+
+  @override
+  Widget buildSuccess(BuildContext context) => const Text('second tab');
+}
+
+class _CountedProductController extends AgBaseController<String> with AgRetrieve<String> {
+  _CountedProductController() : id = AgRouteData.pathParameters['id']! {
+    created++;
+  }
+
+  static int created = 0;
+  static int disposed = 0;
+
+  final String id;
+
+  @override
+  Future<String> retrieve() async => 'product $id';
+
+  @override
+  void dispose() {
+    disposed++;
+    super.dispose();
+  }
+}
+
+class _CountedProductBinding extends AgBinding {
+  @override
+  void dependencies() => lazyPut(_CountedProductController.new);
+}
+
+class _CountedProductPage extends AgBasePage<_CountedProductController> {
+  const _CountedProductPage({super.key});
+
+  @override
+  Widget buildSuccess(BuildContext context) => Text('${controller.state.dataOrNull}');
+}
+
+class _OrderService extends ChangeNotifier {
+  _OrderService(this.order);
+
+  final List<String> order;
+
+  @override
+  void dispose() {
+    order.add('service');
+    super.dispose();
+  }
+}
+
+class _OrderController extends ChangeNotifier {
+  _OrderController(this.service);
+
+  final _OrderService service;
+
+  @override
+  void dispose() {
+    service.order.add('controller');
+    super.dispose();
+  }
+}
+
+class _OrderBinding extends AgBinding {
+  _OrderBinding(this.order);
+
+  final List<String> order;
+
+  @override
+  void dependencies() {
+    lazyPut(() => _OrderService(order));
+    lazyPut(() => _OrderController(AgLocator.find()));
+  }
 }
 
 class _ProductController extends AgBaseController<String> with AgRetrieve<String> {
@@ -479,4 +573,161 @@ void main() {
       expect(_shellDisposals, 1);
     },
   );
+
+  for (final fade in [false, true]) {
+    testWidgets('tabs in a StatefulShellRoute stay alive: each binds when first '
+        'opened, loads once, and is released with the shell${fade ? ' (fading)' : ''}', (
+      tester,
+    ) async {
+      final first = _TrackedController();
+      final second = _OtherTabController();
+      GoRoute tab(String path, AgBinding Function() binding, Widget child) => GoRoute(
+        path: path,
+        pageBuilder: (context, state) =>
+            AgRoutePage<void>(key: state.pageKey, binding: binding(), child: child),
+      );
+      final branches = [
+        StatefulShellBranch(routes: [tab('/first', () => _Put(first), const _TrackedPage())]),
+        StatefulShellBranch(routes: [tab('/second', () => _Put(second), const _OtherTabPage())]),
+      ];
+      final router = GoRouter(
+        initialLocation: '/first',
+        routes: [
+          if (fade)
+            StatefulShellRoute(
+              builder: (context, state, shell) => shell,
+              navigatorContainerBuilder: _fadingTabs,
+              branches: branches,
+            )
+          else
+            StatefulShellRoute.indexedStack(
+              builder: (context, state, shell) => shell,
+              branches: branches,
+            ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      await tester.pumpAndSettle();
+      expect(second.loads, 0);
+
+      for (final path in ['/second', '/first', '/second']) {
+        router.go(path);
+        await tester.pumpAndSettle();
+      }
+      expect(find.text('second tab'), findsOneWidget);
+      expect(second.loads, 1);
+      expect(first.disposeCalls, 0);
+
+      await tester.pumpWidget(const SizedBox());
+      expect(first.disposeCalls, 1);
+      expect(AgLocator.find<_OtherTabController>, throwsStateError);
+    });
+  }
+
+  GoRouter productRouter({AgTransition transition = AgTransition.rightToLeft}) {
+    final router = GoRouter(
+      initialLocation: '/product/7',
+      routes: [
+        GoRoute(
+          path: '/product/:id',
+          pageBuilder: (context, state) => AgRoutePage<void>(
+            key: state.pageKey,
+            pathParameters: state.pathParameters,
+            binding: _CountedProductBinding(),
+            transition: transition,
+            child: _CountedProductPage(key: state.pageKey),
+          ),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    _CountedProductController.created = 0;
+    _CountedProductController.disposed = 0;
+    return router;
+  }
+
+  testWidgets('going from one id to another opens the other one', (tester) async {
+    final router = productRouter();
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpAndSettle();
+    expect(find.text('product 7'), findsOneWidget);
+
+    router.go('/product/8');
+    await tester.pumpAndSettle();
+    expect(find.text('product 8'), findsOneWidget);
+    expect(find.text('product 7'), findsNothing);
+    expect(_CountedProductController.disposed, 1);
+
+    router.go('/product/8?tab=reviews');
+    await tester.pumpAndSettle();
+    expect(_CountedProductController.created, 2, reason: 'same id, same page');
+  });
+
+  testWidgets('hundreds of pushes and pops leave no controller behind', (tester) async {
+    final router = productRouter();
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpAndSettle();
+
+    for (var i = 0; i < 100; i++) {
+      for (var depth = 0; depth < 3; depth++) {
+        unawaited(router.push('/product/$i$depth'));
+        await tester.pumpAndSettle();
+      }
+      for (var depth = 0; depth < 3; depth++) {
+        router.pop();
+        await tester.pumpAndSettle();
+      }
+    }
+
+    expect(_CountedProductController.created, 301);
+    expect(_CountedProductController.disposed, 300);
+    expect(find.text('product 7'), findsOneWidget);
+  });
+
+  testWidgets('AgTransition.platform pops with the iOS edge swipe', (tester) async {
+    final router = productRouter(transition: AgTransition.platform);
+    await tester.pumpWidget(
+      MaterialApp.router(
+        theme: ThemeData(platform: TargetPlatform.iOS),
+        routerConfig: router,
+      ),
+    );
+    await tester.pumpAndSettle();
+    unawaited(router.push('/product/8'));
+    await tester.pumpAndSettle();
+    expect(find.text('product 8'), findsOneWidget);
+
+    final swipe = await tester.startGesture(const Offset(5, 300));
+    await swipe.moveBy(const Offset(300, 0));
+    await swipe.moveBy(const Offset(300, 0));
+    await swipe.up();
+    await tester.pumpAndSettle();
+
+    expect(find.text('product 7'), findsOneWidget);
+    expect(_CountedProductController.disposed, 1);
+  });
+
+  test('a scope disposes the Controller before the Service it uses', () {
+    final order = <String>[];
+    final scope = AgBinding.acquire(_OrderBinding(order));
+    AgLocator.find<_OrderController>();
+    AgBinding.release(scope);
+    expect(order, ['controller', 'service']);
+  });
 }
+
+/// The guide's recipe for tabs that fade.
+Widget _fadingTabs(BuildContext context, StatefulNavigationShell shell, List<Widget> tabs) => Stack(
+  children: [
+    for (final (index, tab) in tabs.indexed)
+      IgnorePointer(
+        ignoring: index != shell.currentIndex,
+        child: AnimatedOpacity(
+          opacity: index == shell.currentIndex ? 1 : 0,
+          duration: const Duration(milliseconds: 200),
+          child: TickerMode(enabled: index == shell.currentIndex, child: tab),
+        ),
+      ),
+  ],
+);

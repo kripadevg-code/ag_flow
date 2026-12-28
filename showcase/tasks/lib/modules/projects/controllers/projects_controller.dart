@@ -5,9 +5,8 @@ import 'package:ag_showcase_tasks/modules/projects/repos/projects_repo.dart';
 /// Paginated projects list controller.
 ///
 /// Loading and refresh come from [AgBaseController], paging from
-/// [AgLoadMore]. jsonplaceholder doesn't persist writes, so a refresh
-/// would undo them; each write reflects the mutation in the shown list
-/// instead, as [TasksController] does.
+/// [AgLoadMore]. A write changes the shown list directly, so the list keeps
+/// its scroll position.
 class ProjectsController extends AgBaseController<List<Project>> with AgLoadMore<Project> {
   ProjectsController(this._repo);
 

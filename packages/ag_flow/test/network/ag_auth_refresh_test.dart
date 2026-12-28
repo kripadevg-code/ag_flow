@@ -39,13 +39,13 @@ class _Backend implements HttpClientAdapter {
 }
 
 class _Auth extends AgAuth {
-  _Auth({required this.token, this.next, this.refreshThrows = false});
+  _Auth({required this.token, this.next, this.refreshThrows});
 
   String? token;
 
   /// The token a refresh stores; `null` makes the refresh fail.
   final String? next;
-  final bool refreshThrows;
+  final Object? refreshThrows;
   int refreshes = 0;
   int clears = 0;
   int logouts = 0;
@@ -57,7 +57,9 @@ class _Auth extends AgAuth {
   Future<bool> refreshToken() async {
     refreshes++;
     await Future<void>.delayed(const Duration(milliseconds: 5));
-    if (refreshThrows) throw StateError('refresh endpoint down');
+    // Whatever an app's own refresh call may throw.
+    // ignore: only_throw_errors
+    if (refreshThrows case final error?) throw error;
     if (next == null) return false;
     token = next;
     return true;
@@ -145,7 +147,7 @@ void main() {
   });
 
   test('a refresh that throws counts as failed', () async {
-    final auth = _Auth(token: 'old', refreshThrows: true);
+    final auth = _Auth(token: 'old', refreshThrows: StateError('bad refresh response'));
     final (api, _) = _provider(auth);
 
     await expectLater(_send(api), _throws401);
@@ -211,5 +213,44 @@ void main() {
 
     expect(auth.refreshes, 0);
     expect(auth.logouts, 0);
+  });
+
+  for (final error in <Object>[
+    const AgApiException(message: 'offline', type: AgApiErrorType.connection),
+    const AgApiException(message: 'down', type: AgApiErrorType.response, statusCode: 503),
+    DioException.connectionTimeout(
+      timeout: const Duration(seconds: 1),
+      requestOptions: RequestOptions(),
+    ),
+    TimeoutException('slow'),
+  ]) {
+    test('a refresh that never got an answer keeps the session: ${error.runtimeType}', () async {
+      final auth = _Auth(token: 'old', refreshThrows: error)..logIn();
+      addTearDown(auth.dispose);
+      final (api, _) = _provider(auth);
+
+      await expectLater(
+        Future.wait([_send(api), _send(api)]),
+        throwsA(isA<AgApiException>().having((e) => e.type, 'type', AgApiErrorType.connection)),
+      );
+
+      expect(auth.refreshes, 1);
+      expect(auth.isLoggedIn, isTrue);
+      expect(auth.token, 'old');
+    });
+  }
+
+  test('a refused refresh still logs out', () async {
+    final auth = _Auth(
+      token: 'old',
+      refreshThrows: const AgApiException(
+        message: 'expired',
+        type: AgApiErrorType.response,
+        statusCode: 401,
+      ),
+    );
+    final (api, _) = _provider(auth);
+    await expectLater(_send(api), _throws401);
+    expect(auth.logouts, 1);
   });
 }

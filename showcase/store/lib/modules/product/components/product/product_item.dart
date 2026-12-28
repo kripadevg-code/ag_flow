@@ -1,65 +1,92 @@
+import 'package:ag_showcase_store/modules/product/components/product/product_photo.dart';
 import 'package:ag_showcase_store/modules/product/models/product.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-/// A reusable item widget for the Product collection: a card with the
-/// product's thumbnail, title, price, rating, a delete action, and a tap
-/// target that navigates to the product's details.
+/// One product in the grid: its photo, price and rating, with a button that
+/// puts it in the bag.
 class ProductItem extends StatelessWidget {
   const ProductItem({
     required this.item,
     required this.onTap,
+    required this.onAddToBag,
     required this.onDelete,
     super.key,
   });
 
   final Product item;
 
-  /// Navigates to this product's details page.
+  /// Opens the product's page.
   final VoidCallback onTap;
 
-  /// Deletes this product.
+  final VoidCallback onAddToBag;
+
+  /// Deletes the product from the catalog.
   final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      child: ListTile(
-        onTap: onTap,
-        leading: ClipRRect(
-          borderRadius: BorderRadius.circular(4),
-          child: Image.network(
-            item.image,
-            width: 48,
-            height: 48,
-            fit: BoxFit.contain,
-            errorBuilder: (context, error, stackTrace) =>
-                const Icon(Icons.image_not_supported_outlined),
+    final theme = Theme.of(context);
+    final muted = theme.colorScheme.onSurfaceVariant;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: Hero(
+                    tag: 'product-${item.id}',
+                    child: ProductPhoto(url: item.image),
+                  ),
+                ),
+                Positioned(
+                  top: 0,
+                  right: 0,
+                  child: PopupMenuButton<void>(
+                    tooltip: 'More for ${item.title}',
+                    icon: const Icon(Icons.more_vert, size: 20, color: Colors.black45),
+                    itemBuilder: (context) => [
+                      PopupMenuItem(onTap: onDelete, child: const Text('Delete product')),
+                    ],
+                  ),
+                ),
+                Positioned(
+                  right: 6,
+                  bottom: 6,
+                  child: IconButton.filled(
+                    tooltip: 'Add ${item.title} to bag',
+                    onPressed: onAddToBag,
+                    icon: const Icon(Icons.add),
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
-        title: Text(
-          item.title,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontWeight: FontWeight.bold),
-        ),
-        subtitle: Padding(
-          padding: const EdgeInsets.only(top: 4),
-          child: Row(
+          const SizedBox(height: 10),
+          Row(
             children: [
-              Text('\$${item.price.toStringAsFixed(2)}'),
-              const SizedBox(width: 12),
-              const Icon(Icons.star, size: 14, color: Colors.amber),
+              Expanded(
+                child: Text(
+                  '\$${item.price.toStringAsFixed(2)}',
+                  style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                ),
+              ),
+              const Icon(Icons.star_rounded, size: 16, color: Color(0xFFE09F1F)),
               const SizedBox(width: 2),
-              Text('${item.ratingRate} (${item.ratingCount})'),
+              Text('${item.ratingRate}', style: theme.textTheme.bodySmall),
             ],
           ),
-        ),
-        trailing: IconButton(
-          icon: const Icon(Icons.delete_outline),
-          tooltip: 'Delete',
-          onPressed: onDelete,
-        ),
+          const SizedBox(height: 2),
+          Text(
+            item.title,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodyMedium?.copyWith(color: muted, height: 1.3),
+          ),
+        ],
       ),
     );
   }

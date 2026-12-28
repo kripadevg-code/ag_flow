@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:ag_flow/src/network/ag_api_exception.dart';
 import 'package:flutter/foundation.dart';
 
 /// How the app's requests are authorized — supplied by the app, because
@@ -75,7 +76,11 @@ abstract class AgAuth extends ChangeNotifier {
 
   /// Gets a new access token after a `401` and stores it, so the next
   /// [readToken] returns it. Return `true` when it worked, `false` (or throw)
-  /// when it didn't. Defaults to `false`: no refresh.
+  /// when it didn't, which logs the user out. Defaults to `false`: no refresh.
+  ///
+  /// Let a network error, a timeout or a `5xx` throw out of here
+  /// (an [AgApiException] or a `DioException`): the server never refused the
+  /// session, so the user stays logged in and only the request fails.
   ///
   /// Send the refresh call itself to an `auth: false` endpoint, so its own
   /// `401` can never start another refresh.

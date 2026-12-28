@@ -1,5 +1,5 @@
 import 'package:ag_flow/src/repo/ag_repo_exception.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// AG's default error display.
 ///
@@ -33,11 +33,7 @@ class AgError extends StatelessWidget {
             const Icon(Icons.error_outline, size: 48),
             const SizedBox(height: 16),
             Text(
-              message ??
-                  switch (error) {
-                    final AgRepoException e => e.message,
-                    _ => error.toString(),
-                  },
+              message ?? agErrorText(error),
               textAlign: TextAlign.center,
             ),
             if (onRetry != null) ...[
@@ -50,3 +46,10 @@ class AgError extends StatelessWidget {
     );
   }
 }
+
+/// What a user is shown for [error]: the plain message of an
+/// [AgRepoException], never its technical `toString()`.
+String agErrorText(Object error) => switch (error) {
+  final AgRepoException e => e.message,
+  _ => error.toString(),
+};

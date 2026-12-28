@@ -157,7 +157,8 @@ void main() {
       expect(AgLocator.find<_Controller>, throwsStateError);
       expect(AgRouteData.pathParameters, isEmpty);
       // A realized ChangeNotifier is disposed, so its listeners don't leak.
-      expect(() => controller.addListener(() {}), throwsFlutterError);
+      // The error's type differs between Flutter versions.
+      expect(() => controller.addListener(() {}), throwsA(isA<Error>()));
     });
   });
 }

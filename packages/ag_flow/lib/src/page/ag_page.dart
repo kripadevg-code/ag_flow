@@ -4,7 +4,7 @@ import 'package:ag_flow/src/state/ag_builder.dart';
 import 'package:ag_flow/src/widgets/ag_empty.dart';
 import 'package:ag_flow/src/widgets/ag_error.dart';
 import 'package:ag_flow/src/widgets/ag_loading.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Composes a page (or a section of one) from an [AgBaseController]'s
 /// [AgPageState].

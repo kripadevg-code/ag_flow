@@ -21,17 +21,10 @@ class FakeApi implements ApiProvider {
   static Map<String, dynamic> item(int id) => {
     'id': id,
     'userId': 1,
-    'postId': 1,
     'title': 'Item $id',
-    'body': 'body',
-    'name': 'name',
-    'email': 'a@b.c',
-    'completed': false,
-    'category': 'tools',
     'description': 'd',
-    'image': '',
-    'price': 10,
-    'rating': {'rate': 4, 'count': 1},
+    'completed': false,
+    'projectId': 1,
   };
 
   @override
@@ -47,8 +40,6 @@ class FakeApi implements ApiProvider {
     final Object? json;
     if (request.method == AgHttpMethod.delete) {
       json = <String, dynamic>{};
-    } else if (path.endsWith('/categories')) {
-      json = ['tools', 'toys'];
     } else if (request.method == AgHttpMethod.post) {
       json = item(99); // a newly created resource gets a new id
     } else if (request.method != AgHttpMethod.get || RegExp(r'/\d+$').hasMatch(path)) {
@@ -117,11 +108,9 @@ void main() {
       const ProjectTasksPageArgument(projectId: 1),
     );
     await tester.pumpAndSettle();
-    // The demo filters todos to userId == projectId % 10 + 1 (2 here);
-    // every fake todo has userId 1, so the page correctly shows "empty".
     expect(
-      AgLocator.find<ProjectTasksController>().state,
-      isA<AgPageEmpty<dynamic>>(),
+      AgLocator.find<ProjectTasksController>().state.dataOrNull!,
+      hasLength(3),
     );
     RouteManagement.back<void>();
     await tester.pumpAndSettle();
@@ -140,7 +129,7 @@ void main() {
 
     expect(
       api.calls,
-      containsAll(<String>['PUT /todos/1', 'GET /posts/2', 'DELETE /posts/2']),
+      containsAll(<String>['PUT /tasks/1', 'GET /projects/2', 'DELETE /projects/2']),
     );
   });
 }

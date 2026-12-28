@@ -4,7 +4,8 @@ import 'dart:math' as math;
 import 'package:ag_flow/src/controller/ag_base_controller.dart';
 import 'package:ag_flow/src/page/ag_page_state.dart';
 import 'package:ag_flow/src/state/ag_builder.dart';
-import 'package:flutter/material.dart';
+import 'package:ag_flow/src/widgets/ag_error.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A scrollable list of a controller's items.
 ///
@@ -22,6 +23,7 @@ class AgListView<T> extends StatelessWidget {
     required this.controller,
     required this.itemBuilder,
     super.key,
+    this.header,
     this.separatorBuilder,
     this.loadMoreBuilder,
     this.loadMoreErrorBuilder,
@@ -36,6 +38,11 @@ class AgListView<T> extends StatelessWidget {
 
   /// Builds the row for `item` at `index`.
   final Widget Function(BuildContext context, T item, int index) itemBuilder;
+
+  /// Shown above the first item, scrolling away with the list — a summary
+  /// card, a search field. For one that stays in place, put it above the
+  /// list in a `Column` instead.
+  final Widget? header;
 
   /// Builds the separator after the item at the given index, if any.
   final IndexedWidgetBuilder? separatorBuilder;
@@ -53,7 +60,8 @@ class AgListView<T> extends StatelessWidget {
   /// How close to the end, in pixels, scrolling triggers the next page.
   final double loadMoreThreshold;
 
-  /// Padding around the items.
+  /// Padding around the [header] and the items. When null, the list keeps
+  /// clear of the system bars (`MediaQuery` padding), as `ListView` does.
   final EdgeInsetsGeometry? padding;
 
   /// The scroll physics.
@@ -121,7 +129,7 @@ class AgListView<T> extends StatelessWidget {
         // Separator interleaving mirrors ListView.separated's own
         // technique exactly: double the child count, even indices are
         // items, odd indices are separators.
-        final Widget sliver;
+        Widget sliver;
         final separator = separatorBuilder;
         if (separator == null) {
           sliver = SliverList(
@@ -136,17 +144,42 @@ class AgListView<T> extends StatelessWidget {
           );
         }
 
-        final padding = this.padding;
+        final header = this.header;
+        if (header != null) {
+          sliver = SliverMainAxisGroup(
+            slivers: [
+              SliverToBoxAdapter(child: header),
+              sliver,
+            ],
+          );
+        }
+
         return NotificationListener<ScrollNotification>(
           onNotification: _onScrollNotification,
           child: CustomScrollView(
             physics: physics,
-            slivers: [
-              if (padding == null) sliver else SliverPadding(padding: padding, sliver: sliver),
-            ],
+            slivers: [_padded(context, sliver)],
           ),
         );
       },
+    );
+  }
+
+  /// [sliver] inside [padding]. Without one, the same default as `ListView`:
+  /// the top and bottom system padding is applied here, and removed from the
+  /// `MediaQuery` the rows see so none of them adds it again.
+  Widget _padded(BuildContext context, Widget sliver) {
+    final padding = this.padding;
+    if (padding != null) return SliverPadding(padding: padding, sliver: sliver);
+
+    final media = MediaQuery.maybeOf(context);
+    if (media == null) return sliver;
+    return SliverPadding(
+      padding: media.padding.copyWith(left: 0, right: 0),
+      sliver: MediaQuery(
+        data: media.copyWith(padding: media.padding.copyWith(top: 0, bottom: 0)),
+        child: sliver,
+      ),
     );
   }
 
@@ -160,9 +193,50 @@ class AgListView<T> extends StatelessWidget {
     if (pager.isLoadingMore) {
       return loadMoreBuilder?.call(context) ?? const _DefaultLoadMoreIndicator();
     }
-    if (pager.hasMore) return const SizedBox.shrink();
+    if (pager.hasMore) return _LoadMoreWhenShort(pager: pager);
     return noMoreItemsBuilder?.call(context);
   }
+}
+
+/// The empty footer while more pages remain. A page too short to scroll — a
+/// tablet, a desktop window — gives the user nothing to scroll, so this loads
+/// the next one itself, until the list fills its viewport.
+class _LoadMoreWhenShort extends StatefulWidget {
+  const _LoadMoreWhenShort({required this.pager});
+
+  final AgLoadMore<dynamic> pager;
+
+  @override
+  State<_LoadMoreWhenShort> createState() => _LoadMoreWhenShortState();
+}
+
+class _LoadMoreWhenShortState extends State<_LoadMoreWhenShort> {
+  @override
+  void didUpdateWidget(_LoadMoreWhenShort oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _checkAfterLayout();
+  }
+
+  // Runs on insertion, and again when the window or orientation changes.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    MediaQuery.maybeSizeOf(context);
+    _checkAfterLayout();
+  }
+
+  void _checkAfterLayout() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final position = context.findAncestorStateOfType<ScrollableState>()?.position;
+      if (position == null || !position.hasContentDimensions) return;
+      if (position.maxScrollExtent > position.minScrollExtent) return;
+      if (widget.pager.loadMoreError == null) unawaited(widget.pager.loadMore());
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
 }
 
 class _DefaultLoadMoreIndicator extends StatelessWidget {
@@ -197,7 +271,7 @@ class _DefaultLoadMoreError extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('Failed to load more: $error', textAlign: TextAlign.center),
+            Text(agErrorText(error), textAlign: TextAlign.center),
             const SizedBox(height: 8),
             OutlinedButton(onPressed: onRetry, child: const Text('Retry')),
           ],

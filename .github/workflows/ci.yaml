@@ -52,8 +52,10 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Activate pana
-        run: dart pub global activate pana
+      - name: Install pana, and the WebP tools it checks screenshots with
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq webp
+          dart pub global activate pana
 
       - name: Copy the package out of the workspace
         # pub.dev scores the published archive: no workspace, and none of

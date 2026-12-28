@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:ag_flow_cli/src/templates/generated/collection_module_bundle.dart';
 import 'package:ag_flow_cli/src/templates/generated/detail_module_bundle.dart';
+import 'package:ag_flow_cli/src/templates/generated/single_module_bundle.dart';
 import 'package:mason/mason.dart';
 import 'package:path/path.dart' as p;
 
@@ -19,6 +20,7 @@ import 'package:path/path.dart' as p;
 final Map<String, MasonBundle> _bricks = {
   'collection_module': collectionModuleBundle,
   'detail_module': detailModuleBundle,
+  'single_module': singleModuleBundle,
 };
 
 void main() {

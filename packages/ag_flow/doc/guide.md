@@ -28,13 +28,17 @@ read the same, so a large codebase stays navigable.
 ## 1. Install
 
 ```bash
-flutter pub add ag_flow go_router
+flutter pub add ag_flow go_router material_ui
 dart pub add --dev ag_flow_cli
 ```
 
 `go_router` is *your* dependency, not AG's — your app owns its router and
 upgrades it on its own schedule. AG adds one page class to it and nothing
 else.
+
+`material_ui` is Flutter's standalone Material package, which replaces
+`package:flutter/material.dart`. Import Material from it everywhere in the
+app: the two libraries' widgets don't see each other.
 
 ## 2. Bootstrap a project
 
@@ -72,11 +76,14 @@ Set your API's base URL in `initial_binding.dart` and you are ready.
 ## 3. Generate a module
 
 (`ag` below is `dart run ag_flow_cli:ag`, or just `ag` after
-`dart pub global activate ag_flow_cli`.)
+`dart pub global activate ag_flow_cli`. If the shell then says
+`command not found: ag`, add `~/.pub-cache/bin` to your `PATH`. In a
+project that pins its SDK with FVM, use `fvm dart run ag_flow_cli:ag`.)
 
 ```bash
 ag g m product                                  # a collection (list) module
 ag g m product/details                          # a detail module under it
+ag g m profile --single                         # one record: a profile, settings, a dashboard
 ag g m order --from-json=order_sample.json      # typed from a real API response
 ag g m invoice --methods=create                 # read + create only
 ag g m report --methods=none                    # read-only
@@ -100,6 +107,12 @@ lib/modules/product/
   repos/         products_repo.dart, product_details_repo.dart
   services/      products_service.dart, product_details_service.dart
 ```
+
+A root module is a list by default, with plural names (`ProductsPage`).
+`--single` makes one that shows a single record: names stay singular
+(`ProfilePage`), the Controller mixes in `AgRetrieve`, and no method takes
+an id. If the default plural is wrong, set it with `--plural=companies`.
+Either way the name is chosen once; later commands follow it.
 
 Folders are flat per root module: `product/details` lives in `product`'s
 folders, never in a nested folder of its own.
@@ -310,6 +323,20 @@ page state, so a failed page never blanks a list that's already showing.
 `AgListView` also works on a controller without `AgLoadMore` — it then
 just shows the list.
 
+`header` puts a widget above the first item that scrolls away with the
+list; for one that stays in place, put it above the list in a `Column`:
+
+```dart
+AgListView<Product>(
+  controller: controller,
+  header: const ProductSummary(),
+  itemBuilder: (context, item, index) => ProductItem(item: item),
+)
+```
+
+The header belongs to the list, so an empty list shows the page's
+`emptyBuilder` without it.
+
 A filter, search term or sort order is state the controller keeps, loaded
 through `refresh()`, so a pull-to-refresh keeps it and a newer request
 always wins over an older one:
@@ -461,6 +488,11 @@ GoRoute(
 `AgAuthGuard` is the ready-made "needs a session" guard — see
 [Authentication](#authentication).
 
+**Transitions.** `AppPages.defaultTransition` applies to every generated
+route. `AgTransition.platform` uses the platform's own: on iOS with the
+swipe back from the edge, on Android with predictive back. The others
+(`rightToLeft`, `fade`, `none`) look the same everywhere and have no swipe.
+
 **Persistent chrome** (a bottom bar, a rail) is a go_router `ShellRoute`.
 Wrap it in `AgShellScope` to give the shell a binding that lives exactly as
 long as the shell:
@@ -472,6 +504,56 @@ ShellRoute(
     child: ShellPage(child: child),
   ),
   routes: [ /* GoRoutes */ ],
+)
+```
+
+A `ShellRoute` builds a tab afresh each time it is opened. **For tabs that
+stay alive** — loaded once, scroll position kept — use go_router's
+`StatefulShellRoute.indexedStack`, with each generated `GoRoute` in a
+branch of its own. Each tab's binding is registered when the tab is first
+opened and released with the shell:
+
+```dart
+StatefulShellRoute.indexedStack(
+  builder: (context, state, shell) => Scaffold(
+    body: shell,
+    bottomNavigationBar: NavigationBar(
+      selectedIndex: shell.currentIndex,
+      onDestinationSelected: shell.goBranch,
+      destinations: const [ /* NavigationDestinations */ ],
+    ),
+  ),
+  branches: [
+    StatefulShellBranch(routes: [ /* the products GoRoute */ ]),
+    StatefulShellBranch(routes: [ /* the profile GoRoute */ ]),
+  ],
+)
+```
+
+A tab that is kept alive does not reload by itself; call
+`controller.refresh()` when its data may have changed.
+
+`indexedStack` switches at once. **To fade between tabs**, use the plain
+`StatefulShellRoute` with the same `builder` and `branches`, and lay the tabs
+out yourself:
+
+```dart
+StatefulShellRoute(
+  navigatorContainerBuilder: (context, shell, tabs) => Stack(
+    children: [
+      for (final (index, tab) in tabs.indexed)
+        IgnorePointer(
+          ignoring: index != shell.currentIndex,
+          child: AnimatedOpacity(
+            opacity: index == shell.currentIndex ? 1 : 0,
+            duration: const Duration(milliseconds: 200),
+            child: TickerMode(enabled: index == shell.currentIndex, child: tab),
+          ),
+        ),
+    ],
+  ),
+  builder: ...,
+  branches: ...,
 )
 ```
 
@@ -562,7 +644,8 @@ class AppAuth extends AgAuth {
   @override
   Future<bool> refreshToken() async {
     // Call the refresh endpoint (declared with `auth: false`), store the new
-    // token, return true. Return false (or throw) when it fails.
+    // token, return true. Return false when the server refuses it, and let
+    // a network error throw: the user then stays logged in.
   }
 
   @override
@@ -578,8 +661,10 @@ What the app gets:
   is never overwritten. Services and Repos never touch a token.
 - **A `401` refreshes once.** `refreshToken()` runs once for all requests
   that failed together, and each is sent again, once, with the new token.
-  When the refresh fails, the session ends (`logOut()`) and the requests
-  fail with their `401`.
+  When the server refuses the refresh, the session ends (`logOut()`) and
+  the requests fail with their `401`. When it can't be reached (no network,
+  a timeout, a `5xx`), the session is kept and the requests fail with a
+  connection error.
 - **Login state for the router.** `AgAuth` is a `Listenable` with a
   synchronous `isLoggedIn`. Call `restoreSession()` once at start-up,
   `logIn()` after storing a new token and `logOut()` to end the session.
@@ -778,7 +863,29 @@ widgets — no locator setup needed. To exercise navigation, pump
 `MaterialApp.router(routerConfig: AppPages.router)` and call
 `RouteManagement` methods.
 
-## 15. Migrating from 0.3
+## 15. Upgrading from 0.5 to 0.6
+
+ag_flow 0.6 is built on `material_ui`, so the app has to be too. Until you
+are ready to move, stay on `ag_flow: ^0.5.0`.
+
+1. In `pubspec.yaml`, set `ag_flow: ^0.6.0` and `ag_flow_cli: ^0.6.0`.
+2. `flutter pub add material_ui`, and go_router 18 or newer
+   (`flutter pub add go_router:^18.0.0`), which uses it as well.
+3. `dart fix --apply --code=migrate_design_widgets` rewrites the imports.
+   See Flutter's
+   [migration guide](https://docs.flutter.dev/release/breaking-changes/material-ui-and-cupertino-ui)
+   for localizations.
+4. Remove `MaterialUiCompatibilityBridge`, unless another package needs it.
+5. An `AgListView` with no `padding` now keeps clear of the system bars.
+   For the old layout, pass `padding: EdgeInsets.zero`.
+6. `AgTransition` has a new value, `platform`: add it to any `switch` over
+   the enum.
+7. If `refreshToken()` catches network errors and returns `false`, let them
+   throw instead, so a user who is offline stays logged in.
+8. Using FVM? Run `ag init` once: it switches its MCP entries to
+   `fvm dart run`, and brings back nothing you deleted.
+
+## 16. Migrating from 0.3
 
 | 0.3 | Now |
 |---|---|

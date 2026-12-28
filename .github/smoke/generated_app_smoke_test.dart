@@ -5,7 +5,7 @@
 // and teardown on pop. Lives under .github/ so the workspace analyzer,
 // which can't resolve `generator_smoke_app`, never sees it.
 import 'package:ag_flow/ag_flow.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:generator_smoke_app/core/arguments/arguments.dart';
 import 'package:generator_smoke_app/core/bindings/initial_binding.dart';
@@ -15,6 +15,7 @@ import 'package:generator_smoke_app/core/routes/route_management.dart';
 import 'package:generator_smoke_app/modules/order/controllers/orders_controller.dart';
 import 'package:generator_smoke_app/modules/product/controllers/product_details_controller.dart';
 import 'package:generator_smoke_app/modules/product/controllers/products_controller.dart';
+import 'package:generator_smoke_app/modules/profile/controllers/profile_controller.dart';
 
 void main() {
   testWidgets('generated modules route, bind, look up and tear down', (
@@ -49,5 +50,10 @@ void main() {
     RouteManagement.goToOrdersPage();
     await tester.pumpAndSettle();
     expect(AgLocator.find<OrdersController>(), isNotNull);
+
+    // A one-record module (--single).
+    RouteManagement.goToProfilePage();
+    await tester.pumpAndSettle();
+    expect(AgLocator.find<ProfileController>(), isNotNull);
   });
 }

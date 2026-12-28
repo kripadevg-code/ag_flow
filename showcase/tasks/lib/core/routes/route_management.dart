@@ -24,24 +24,24 @@ abstract class RouteManagement {
 
   static void goToProfilePage() => AppPages.router.goNamed(AppRoutes.profile);
 
-  // Tasks
-  static void goToTaskDetailsPage(TaskDetailsPageArgument argument) {
-    AppPages.router.pushNamed<void>(
+  // Tasks. A pushed page's Future completes when the user comes back.
+  static Future<void> goToTaskDetailsPage(TaskDetailsPageArgument argument) {
+    return AppPages.router.pushNamed<void>(
       AppRoutes.taskDetails,
       pathParameters: argument.toPathParameters(),
     );
   }
 
   // Projects
-  static void goToProjectDetailsPage(ProjectDetailsPageArgument argument) {
-    AppPages.router.pushNamed<void>(
+  static Future<void> goToProjectDetailsPage(ProjectDetailsPageArgument argument) {
+    return AppPages.router.pushNamed<void>(
       AppRoutes.projectDetails,
       pathParameters: argument.toPathParameters(),
     );
   }
 
-  static void goToProjectTasksPage(ProjectTasksPageArgument argument) {
-    AppPages.router.pushNamed<void>(
+  static Future<void> goToProjectTasksPage(ProjectTasksPageArgument argument) {
+    return AppPages.router.pushNamed<void>(
       AppRoutes.projectTasks,
       pathParameters: argument.toPathParameters(),
     );

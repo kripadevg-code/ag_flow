@@ -1,25 +1,25 @@
-/// A single comment on a [Post], as returned by
-/// `GET https://jsonplaceholder.typicode.com/posts/{id}/comments`.
+/// A reader's comment, as returned by
+/// `GET https://dummyjson.com/posts/{id}/comments`.
 class Comment {
   const Comment({
     required this.id,
-    required this.postId,
-    required this.name,
-    required this.email,
+    required this.author,
     required this.body,
+    required this.likes,
   });
 
   final int id;
-  final int postId;
-  final String name;
-  final String email;
+  final String author;
   final String body;
+  final int likes;
 
-  factory Comment.fromJson(Map<String, dynamic> json) => Comment(
-    id: json['id'] as int,
-    postId: json['postId'] as int,
-    name: json['name'] as String,
-    email: json['email'] as String,
-    body: json['body'] as String,
-  );
+  factory Comment.fromJson(Map<String, dynamic> json) {
+    final user = json['user'] as Map<String, dynamic>;
+    return Comment(
+      id: json['id'] as int,
+      author: user['fullName'] as String,
+      body: json['body'] as String,
+      likes: json['likes'] as int? ?? 0,
+    );
+  }
 }

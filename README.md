@@ -18,6 +18,10 @@ your app's own [`go_router`](https://pub.dev/packages/go_router) — AG adds
 one page class that scopes each module's dependencies to its route — and the
 network layer is an interface you can swap.
 
+![Three apps built with AG Flow: a task planner, a shop and a magazine](packages/ag_flow/doc/screenshots/showcase.webp)
+
+*Three complete apps in this repo, each built on AG Flow. [See how they are made](#showcase-apps).*
+
 **→ Start with the [developer guide](packages/ag_flow/doc/guide.md).**
 
 AG Flow standardises the shape of every feature module
@@ -60,8 +64,8 @@ Open-source, free to use, adopt, and adapt.
   behind its one-method interface (http, GraphQL, an offline queue, a test
   fake). No per-feature Dio instances, no hand-rolled URLs.
 - **Offline and caching have a home.** The Repo owns where data comes
-  from: override a mixed-in method, call `super`, add your cache. Nothing
-  above it changes.
+  from: change the body of a Repo method and add your cache. Nothing above
+  it changes.
 - **Your router, not ours.** Routing is plain go_router in your app, at
   the version you choose; the CLI writes each route for you.
 - **Regeneration never clobbers your work.** Re-running `ag g m` on an
@@ -87,10 +91,11 @@ Dart pub workspaces.
 
 ## Installing
 
-Add `ag_flow`, and `go_router` — your app owns its router:
+Add `ag_flow`, `go_router` (your app owns its router) and `material_ui`
+(Flutter's standalone Material package). Needs Flutter 3.47 or newer:
 
 ```bash
-flutter pub add ag_flow go_router
+flutter pub add ag_flow go_router material_ui
 ```
 
 Activate the CLI globally (one-time per machine):
@@ -116,6 +121,9 @@ ag init
 # 2 — Generate a paginated list + detail module pair
 ag g m product
 ag g m product/details
+
+# A page that shows one record, such as a profile or settings
+ag g m profile --single
 
 # 3 — Validate the project structure
 ag analyze
@@ -268,11 +276,33 @@ GoRoute(
 
 ## Showcase apps
 
-Three real, running apps in this repo — each built entirely with the CLI,
-against a live public API, showing a different slice of the framework:
+Three complete apps, each with the same layers and the same file layout.
+Open one next to the code: that is the quickest way to see what AG Flow
+gives you.
 
-| App | What it demonstrates |
-|---|---|
+### [AG Tasks](showcase/tasks): a task planner
+
+![AG Tasks: today's tasks, projects, one project and one task](packages/ag_flow/doc/screenshots/tasks.webp)
+
+Sign-in guards, bottom-bar tabs, a paged list with a header, writes that
+show at once and roll back on failure, saved data when offline, and an
+in-memory backend plugged in through the `ApiProvider` interface.
+
+### [Daily Goods](showcase/store): a shop
+
+![Daily Goods: the product grid, a product page and the bag](packages/ag_flow/doc/screenshots/store.webp)
+
+Category filters, a custom grid as the page body, a bag shared by every
+page, and automatic retries, against a live API.
+
+### [Long Reads](showcase/blog): a magazine
+
+![Long Reads: the front page, the story list and a story](packages/ag_flow/doc/screenshots/blog.webp)
+
+Endless scrolling, a backend that wraps its lists, and three levels of
+pages that each open from a deep link, against a live API.
+
+---|---|
 | [`showcase/blog`](showcase/blog) | Paginated collection, detail with edit/delete, nested comments module — the same action names on every layer, `lookupId`, `AgLoadMore` + `AgListView`, path-parameter deep links |
 | [`showcase/store`](showcase/store) | Category-filtered products, add/update/delete, `AgRetryPolicy` — an unpaged `list`, a filter kept in the controller and loaded through `refresh()`, feature-specific reads |
 | [`showcase/tasks`](showcase/tasks) | Auth guard, go_router `ShellRoute` + `AgShellScope` with bottom nav, `AgStateService`, list writes shown with `emit(...)` — a complete architecture reference for a company-grade app |

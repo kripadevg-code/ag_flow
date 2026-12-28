@@ -104,7 +104,7 @@ class ModelSpec {
   final List<ModelSpec> nested;
 
   /// The snake_case file base, e.g. `product` for `Product`.
-  String get fileBase => snakeCase(className);
+  String get fileBase => typeFileBase(className);
 
   /// The type of this model's `id`, used as the `ID` type argument of the
   /// Service's `AgRetrieveMixin`/`AgUpdateMixin`/`AgDestroyMixin`. Falls back to `Object` when the payload has no `id` — a

@@ -7,7 +7,6 @@ import 'package:ag_flow_cli/src/generators/module_options.dart';
 import 'package:ag_flow_cli/src/io/executor.dart';
 import 'package:ag_flow_cli/src/io/file_op.dart';
 import 'package:ag_flow_cli/src/io/project.dart';
-import 'package:ag_flow_cli/src/naming/case_convert.dart';
 import 'package:ag_flow_cli/src/naming/model_spec.dart';
 import 'package:ag_flow_cli/src/naming/module_path.dart';
 import 'package:ag_flow_cli/src/naming/pluralizer.dart';
@@ -25,7 +24,15 @@ class ModuleCommand extends Command<int> {
             '(e.g. "company" would default to "Companys" — pass '
             '--plural=companies to fix it). Only meaningful for root '
             'modules; ignored for detail/child modules, which are never '
-            'pluralized.',
+            'pluralized. A module that already exists keeps its name.',
+      )
+      ..addFlag(
+        'single',
+        negatable: false,
+        help:
+            'Generate a root module that shows one record instead of a '
+            'list — a profile, settings, a dashboard. Names stay singular '
+            '(ProfilePage), and the Controller mixes in AgRetrieve.',
       )
       ..addOption(
         'methods',
@@ -111,6 +118,10 @@ class ModuleCommand extends Command<int> {
     final dryRun = globalResults?['dry-run'] as bool? ?? false;
     final project = Project(Directory.current);
     final pluralOverride = argResults!['plural'] as String?;
+    final single = argResults!['single'] as bool;
+    if (single && pluralOverride != null) {
+      usageException('Pass --single or --plural, not both: a single module is never pluralized.');
+    }
 
     final Set<String> methods;
     try {
@@ -138,9 +149,17 @@ class ModuleCommand extends Command<int> {
       return ExitCode.noInput.code;
     }
 
+    final Pluralizer pluralizer;
+    try {
+      pluralizer = parsePlural(pluralOverride);
+    } on FormatException catch (e) {
+      usageException(e.message);
+    }
+
     final generator = ModuleGenerator(
       project: project,
-      pluralizer: pluralOverride == null ? defaultPluralizer : (_) => pascalCase(pluralOverride),
+      pluralizer: pluralizer,
+      single: single,
       methods: methods,
       model: model,
       paginate: argResults!['paginate'] as bool,
@@ -150,6 +169,9 @@ class ModuleCommand extends Command<int> {
     final List<FileOp> ops;
     try {
       ops = await generator.plan(modulePath);
+    } on FormatException catch (e) {
+      logger.err(e.message);
+      return ExitCode.usage.code;
     } on ParentModuleNotFoundException catch (e) {
       logger.err('$e');
       return ExitCode.usage.code;

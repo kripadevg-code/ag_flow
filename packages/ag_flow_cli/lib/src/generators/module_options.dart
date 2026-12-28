@@ -6,6 +6,7 @@ import 'package:ag_flow_cli/src/io/project.dart';
 import 'package:ag_flow_cli/src/naming/case_convert.dart';
 import 'package:ag_flow_cli/src/naming/model_spec.dart';
 import 'package:ag_flow_cli/src/naming/module_path.dart';
+import 'package:ag_flow_cli/src/naming/pluralizer.dart';
 import 'package:path/path.dart' as p;
 
 /// Parses a `--methods` value: null means all of [generatableMethods],
@@ -58,7 +59,7 @@ ModelSpec? resolveModel(
   // it must reuse `Product` rather than inventing a second `Details`
   // model alongside it. Layer files live in flat per-root folders for
   // the same reason.
-  final className = model == null ? pascalCase(modulePath.rootSegment) : pascalCase(model);
+  final className = model == null ? pascalCase(modulePath.rootSegment) : typeName(model);
 
   if (jsonText == null) {
     // A model name alone: no payload to infer fields from, so the model
@@ -88,7 +89,7 @@ ModelSpec? existingModel(String rootSegment, Project project) {
   final className = RegExp(r'^class (\w+)', multiLine: true).firstMatch(source)?.group(1);
   // Only a file named the way the generator names it: anything else would
   // make the generator write a second model file beside it.
-  if (className == null || p.basename(files.single.path) != '${snakeCase(className)}.dart') {
+  if (className == null || p.basename(files.single.path) != '${typeFileBase(className)}.dart') {
     return null;
   }
   final idType = RegExp(r'final (\w+\??) id;').firstMatch(source)?.group(1);
@@ -105,4 +106,12 @@ ModelSpec? existingModel(String rootSegment, Project project) {
         ),
     ],
   );
+}
+
+/// The [Pluralizer] for a `--plural` value: `companies`, `work_apps` or
+/// `WorkApps`. Null means the default plural.
+Pluralizer parsePlural(String? plural) {
+  if (plural == null) return defaultPluralizer;
+  final prefix = typeName(plural);
+  return (_) => prefix;
 }
