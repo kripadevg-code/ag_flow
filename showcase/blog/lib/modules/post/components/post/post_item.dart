@@ -1,5 +1,5 @@
 import 'package:ag_showcase_blog/modules/post/models/post.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A reusable item widget for the Post collection: a card with the post's
 /// title/body preview, a delete action, and a tap target that navigates to

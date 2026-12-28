@@ -1,6 +1,6 @@
 import 'package:ag_showcase_tasks/core/routes/app_routes.dart';
 import 'package:ag_showcase_tasks/core/routes/route_management.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The persistent shell that wraps all authenticated tabs.
 ///

@@ -1,6 +1,6 @@
 import 'package:ag_flow/ag_flow.dart';
 import 'package:ag_showcase_tasks/modules/profile/controllers/profile_controller.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Profile screen — uses [AgBuilder] directly rather than [AgBasePage]
 /// because there is no async loading state (data is synchronous from

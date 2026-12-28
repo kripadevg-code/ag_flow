@@ -1,6 +1,6 @@
 import 'package:ag_showcase_store/core/bindings/initial_binding.dart';
 import 'package:ag_showcase_store/core/routes/app_pages.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   InitialBinding().dependencies();

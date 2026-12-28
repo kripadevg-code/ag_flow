@@ -90,7 +90,7 @@ Dart pub workspaces.
 Add `ag_flow`, and `go_router` — your app owns its router:
 
 ```bash
-flutter pub add ag_flow go_router
+flutter pub add ag_flow go_router material_ui
 ```
 
 Activate the CLI globally (one-time per machine):

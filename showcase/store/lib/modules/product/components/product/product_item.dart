@@ -1,5 +1,5 @@
 import 'package:ag_showcase_store/modules/product/models/product.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A reusable item widget for the Product collection: a card with the
 /// product's thumbnail, title, price, rating, a delete action, and a tap

@@ -6,7 +6,7 @@ import 'package:ag_showcase_blog/modules/post/components/details/post_details_em
 import 'package:ag_showcase_blog/modules/post/components/details/post_details_error.dart';
 import 'package:ag_showcase_blog/modules/post/components/details/post_details_loading.dart';
 import 'package:ag_showcase_blog/modules/post/controllers/post_details_controller.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class PostDetailsPage extends AgBasePage<PostDetailsController> {
   const PostDetailsPage({super.key});

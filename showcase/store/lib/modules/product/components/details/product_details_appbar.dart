@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The app bar for the ProductDetails page — an edit action that opens a
 /// dialog pre-filled with the current title/price/description.

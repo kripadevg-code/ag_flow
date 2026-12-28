@@ -1,5 +1,5 @@
 import 'package:ag_flow_example/core/routes/route_management.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Admin panel — only reachable when the user is logged in AND has the
 /// [UserRole.admin] role.  Two guards protect this route:

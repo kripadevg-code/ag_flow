@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The app bar for the Product page — a category filter menu alongside
 /// the title. `null` means "All categories".

@@ -5,7 +5,7 @@
 // and teardown on pop. Lives under .github/ so the workspace analyzer,
 // which can't resolve `generator_smoke_app`, never sees it.
 import 'package:ag_flow/ag_flow.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:generator_smoke_app/core/arguments/arguments.dart';
 import 'package:generator_smoke_app/core/bindings/initial_binding.dart';

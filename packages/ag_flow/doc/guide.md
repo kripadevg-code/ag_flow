@@ -28,7 +28,7 @@ read the same, so a large codebase stays navigable.
 ## 1. Install
 
 ```bash
-flutter pub add ag_flow go_router
+flutter pub add ag_flow go_router material_ui
 dart pub add --dev ag_flow_cli
 ```
 

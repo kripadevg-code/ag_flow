@@ -3,7 +3,7 @@ import 'package:ag_flow/src/navigation/ag_binding.dart';
 import 'package:ag_flow/src/navigation/ag_route_data.dart';
 import 'package:ag_flow/src/navigation/ag_transition.dart';
 import 'package:ag_flow/src/page/ag_base_page.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The [Page] an AG module's route builds — the one piece of AG that sits
 /// inside the app's own router.

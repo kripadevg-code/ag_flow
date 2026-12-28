@@ -34,7 +34,7 @@ jobs:
 
       - name: Add go_router — the app owns its router
         working-directory: /tmp/generator_smoke_app
-        run: flutter pub add go_router
+        run: flutter pub add go_router material_ui
 
       - name: ag init
         working-directory: /tmp/generator_smoke_app

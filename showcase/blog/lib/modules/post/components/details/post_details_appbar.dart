@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The app bar for the PostDetails page — an edit action (opens a dialog
 /// pre-filled with the current title/body) and a delete action.

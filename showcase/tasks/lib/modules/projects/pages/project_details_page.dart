@@ -2,7 +2,7 @@ import 'package:ag_flow/ag_flow.dart';
 import 'package:ag_showcase_tasks/core/arguments/arguments.dart';
 import 'package:ag_showcase_tasks/core/routes/route_management.dart';
 import 'package:ag_showcase_tasks/modules/projects/controllers/project_details_controller.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ProjectDetailsPage extends AgBasePage<ProjectDetailsController> {
   const ProjectDetailsPage({super.key});

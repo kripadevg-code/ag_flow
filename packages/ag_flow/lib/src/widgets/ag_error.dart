@@ -1,5 +1,5 @@
 import 'package:ag_flow/src/repo/ag_repo_exception.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// AG's default error display.
 ///

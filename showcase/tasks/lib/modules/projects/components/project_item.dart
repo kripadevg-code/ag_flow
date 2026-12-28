@@ -1,5 +1,5 @@
 import 'package:ag_showcase_tasks/modules/projects/models/project.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ProjectItem extends StatelessWidget {
   const ProjectItem({

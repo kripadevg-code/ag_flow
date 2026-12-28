@@ -1,5 +1,5 @@
 import 'package:ag_showcase_tasks/modules/tasks/models/task.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class TaskItem extends StatelessWidget {
   const TaskItem({

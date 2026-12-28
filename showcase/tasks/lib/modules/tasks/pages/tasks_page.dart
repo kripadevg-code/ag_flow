@@ -4,7 +4,7 @@ import 'package:ag_showcase_tasks/core/routes/route_management.dart';
 import 'package:ag_showcase_tasks/modules/tasks/components/task_item.dart';
 import 'package:ag_showcase_tasks/modules/tasks/controllers/tasks_controller.dart';
 import 'package:ag_showcase_tasks/modules/tasks/models/task.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class TasksPage extends AgBasePage<TasksController> {
   const TasksPage({super.key});

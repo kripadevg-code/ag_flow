@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The empty state for the ProductDetails page.
 /// Generated as a starting point — customize freely, or delete this file

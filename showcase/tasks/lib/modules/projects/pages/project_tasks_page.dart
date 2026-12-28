@@ -3,7 +3,7 @@ import 'package:ag_showcase_tasks/core/arguments/arguments.dart';
 import 'package:ag_showcase_tasks/core/routes/route_management.dart';
 import 'package:ag_showcase_tasks/modules/projects/controllers/project_tasks_controller.dart';
 import 'package:ag_showcase_tasks/modules/tasks/components/task_item.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Nested tasks page — the detail-shaped module whose data is a list.
 ///

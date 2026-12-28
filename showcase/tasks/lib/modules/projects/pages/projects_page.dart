@@ -4,7 +4,7 @@ import 'package:ag_showcase_tasks/core/routes/route_management.dart';
 import 'package:ag_showcase_tasks/modules/projects/components/project_item.dart';
 import 'package:ag_showcase_tasks/modules/projects/controllers/projects_controller.dart';
 import 'package:ag_showcase_tasks/modules/projects/models/project.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ProjectsPage extends AgBasePage<ProjectsController> {
   const ProjectsPage({super.key});

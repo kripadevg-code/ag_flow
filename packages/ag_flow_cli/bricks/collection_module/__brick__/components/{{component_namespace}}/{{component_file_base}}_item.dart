@@ -1,5 +1,5 @@
 {{#has_model}}import 'package:{{app_package_name}}/{{{module_import_path}}}/models/{{model_file_base}}.dart';
-{{/has_model}}import 'package:flutter/material.dart';
+{{/has_model}}import 'package:material_ui/material_ui.dart';
 
 /// A reusable item widget for the {{component_class_prefix}} collection.
 /// Generated as a starting point — customize freely.

@@ -4,7 +4,7 @@ import 'package:ag_showcase_blog/modules/post/components/comments/post_details_c
 import 'package:ag_showcase_blog/modules/post/components/comments/post_details_comments_error.dart';
 import 'package:ag_showcase_blog/modules/post/components/comments/post_details_comments_loading.dart';
 import 'package:ag_showcase_blog/modules/post/controllers/post_details_comments_controller.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class PostDetailsCommentsPage extends AgBasePage<PostDetailsCommentsController> {
   const PostDetailsCommentsPage({super.key});

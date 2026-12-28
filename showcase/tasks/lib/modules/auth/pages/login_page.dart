@@ -2,7 +2,7 @@ import 'package:ag_flow/ag_flow.dart';
 import 'package:ag_showcase_tasks/core/auth/auth_service.dart';
 import 'package:ag_showcase_tasks/core/routes/route_management.dart';
 import 'package:ag_showcase_tasks/modules/auth/controllers/auth_controller.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Login screen.
 ///

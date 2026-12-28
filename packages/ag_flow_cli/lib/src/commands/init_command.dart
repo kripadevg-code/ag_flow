@@ -51,9 +51,9 @@ class InitCommand extends Command<int> {
           '  2. Set a real API base URL in lib/core/bindings/initial_binding.dart.',
         )
         ..info(
-          '  3. Add go_router — the app owns its router and its version:',
+          '  3. Add go_router and material_ui — the app owns both versions:',
         )
-        ..info('       dart pub add go_router')
+        ..info('       flutter pub add go_router material_ui')
         ..info('  4. Wire the router in your main.dart:')
         ..info('       void main() {')
         ..info('         InitialBinding().dependencies();')

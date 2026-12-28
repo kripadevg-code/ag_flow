@@ -4,7 +4,7 @@ import 'package:ag_flow_example/modules/product/components/details/product_detai
 import 'package:ag_flow_example/modules/product/components/details/product_details_error.dart';
 import 'package:ag_flow_example/modules/product/components/details/product_details_loading.dart';
 import 'package:ag_flow_example/modules/product/controllers/product_details_controller.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ProductDetailsPage extends AgBasePage<ProductDetailsController> {
   const ProductDetailsPage({super.key});

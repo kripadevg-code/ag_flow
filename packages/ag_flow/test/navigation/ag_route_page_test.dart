@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:ag_flow/ag_flow.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 // These drive AgRoutePage through a real GoRouter, built exactly the way a
 // generated app's core/routes/app_pages.dart builds one — AG owns no

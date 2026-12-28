@@ -13,7 +13,7 @@ go_router; the network layer is an interface you can swap.
 ## Install
 
 ```bash
-flutter pub add ag_flow go_router
+flutter pub add ag_flow go_router material_ui
 dart pub add --dev ag_flow_cli
 dart run ag_flow_cli:ag init
 dart run ag_flow_cli:ag g m product

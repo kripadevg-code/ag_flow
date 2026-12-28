@@ -8,7 +8,7 @@ import 'package:ag_showcase_blog/modules/post/components/post/post_item.dart';
 import 'package:ag_showcase_blog/modules/post/components/post/post_loading.dart';
 import 'package:ag_showcase_blog/modules/post/controllers/posts_controller.dart';
 import 'package:ag_showcase_blog/modules/post/models/post.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class PostsPage extends AgBasePage<PostsController> {
   const PostsPage({super.key});

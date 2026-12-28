@@ -1,5 +1,5 @@
 import 'package:ag_flow/ag_flow.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sample_app/modules/product/components/details/product_details_appbar.dart';
 import 'package:sample_app/modules/product/components/details/product_details_empty.dart';
 import 'package:sample_app/modules/product/components/details/product_details_error.dart';

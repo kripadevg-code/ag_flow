@@ -1,6 +1,6 @@
 import 'package:ag_flow/ag_flow.dart';
 import 'package:ag_showcase_tasks/modules/auth/controllers/auth_controller.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
